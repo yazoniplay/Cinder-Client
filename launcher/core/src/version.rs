@@ -103,7 +103,7 @@ pub fn resolve_libraries(version: &VersionJson, os: Os, arch: Arch) -> Vec<Libra
                 push_artifact(&mut resolved, &mut seen_paths, &library.name, artifact, &repository, false);
             }
             if let Some(template) = library.natives.as_ref().and_then(|n| n.get(os.mojang_name())) {
-                let classifier = template.replace("\${arch}", arch.classifier_bits());
+                let classifier = template.replace(concat!("$", "{arch}"), arch.classifier_bits());
                 if let Some(artifact) = downloads.classifiers.get(&classifier) {
                     let name = format!("{}:{}", library.name, classifier);
                     push_artifact(&mut resolved, &mut seen_paths, &name, artifact, &repository, true);

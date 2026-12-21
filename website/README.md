@@ -10,7 +10,7 @@ Open `index.html` in a browser, or serve this folder with any static file server
 
 The GitHub Actions workflow at `.github/workflows/website.yml` publishes this folder to GitHub Pages on pushes to `main` that change `website/**`.
 
-The repository's Pages source must be set to **GitHub Actions** in Settings → Pages.
+Before the first deploy, enable GitHub Pages in repository Settings → Pages and set **Build and deployment → Source** to **GitHub Actions**. The workflow does not have permission to create the Pages site automatically.
 
 ## Content notes
 

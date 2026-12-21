@@ -1,0 +1,15 @@
+{
+  "id":"1.21.4","type":"release","mainClass":"net.minecraft.client.main.Main",
+  "libraries":[
+    {"name":"org.lwjgl:lwjgl:3.3.3","downloads":{
+      "artifact":{"path":"org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar","url":"https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar","sha1":"1111111111111111111111111111111111111111","size":100000},
+      "classifiers":{
+        "natives-windows-64":{"path":"org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-windows.jar","url":"https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-windows.jar","sha1":"2222222222222222222222222222222222222222","size":200000},
+        "natives-linux-64":{"path":"org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar","url":"https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar","sha1":"3333333333333333333333333333333333333333","size":210000}
+      }},
+      "natives":{"windows":"natives-windows-${arch}","linux":"natives-linux-${arch}"}},
+    {"name":"com.example:linux-only:1.0","downloads":{"artifact":{"path":"com/example/linux-only/1.0/linux-only-1.0.jar","url":"https://libraries.minecraft.net/com/example/linux-only/1.0/linux-only-1.0.jar","sha1":"4444444444444444444444444444444444444444","size":4096}},"rules":[{"action":"allow","os":{"name":"linux"}}]},
+    {"name":"com.example:windows-x64-only:1.0","downloads":{"artifact":{"path":"com/example/windows-x64-only/1.0/windows-x64-only-1.0.jar","url":"https://libraries.minecraft.net/com/example/windows-x64-only/1.0/windows-x64-only-1.0.jar","sha1":"5555555555555555555555555555555555555555","size":512}},"rules":[{"action":"allow","os":{"name":"windows"}},{"action":"disallow","os":{"arch":"x86_64"}}]},
+    {"name":"org.lwjgl:lwjgl:3.3.3","downloads":{"artifact":{"path":"org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar","url":"https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar","sha1":"1111111111111111111111111111111111111111","size":100000}}}
+  ]
+}

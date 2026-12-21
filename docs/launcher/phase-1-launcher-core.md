@@ -4,9 +4,9 @@
 
 **Goal:** A Tauri launcher that creates instances, signs in an Offline account, downloads and launches Minecraft 1.21.4 with Fabric and the Cinder client, shows logs, and has settings, with the full UI shell.
 
-**Architecture:** A Rust core (`launcher/src-tauri/src/core/*`) with no UI dependencies, unit-tested against recorded fixtures, exposed to a Svelte frontend through a small set of Tauri commands and events. The frontend holds no business logic beyond view state.
+**Architecture:** A Rust core crate `cinder-core` (`launcher/core/src/*`, its own crate in a Cargo workspace with the app crate `launcher/src-tauri`) with no UI dependencies, unit-tested against recorded fixtures, exposed to a Svelte frontend through a small set of Tauri commands and events. The frontend holds no business logic beyond view state.
 
-**Tech Stack:** Tauri 2, Rust (tokio, reqwest, serde, sha1, zip), Svelte 5, Vite, TypeScript, Vitest, wiremock for HTTP tests.
+**Tech Stack:** Tauri 2, SvelteKit in SPA mode (static adapter), Rust (tokio, reqwest, serde, sha1, zip), Svelte 5, Vite, TypeScript, Vitest, wiremock for HTTP tests.
 
 **Spec:** `docs/launcher/design.md`. Phases 2 to 4 (mods, Microsoft sign-in, friends and chat) are separate plans.
 
@@ -52,7 +52,7 @@
 
 ### Task 3: Mojang version manifest
 
-**Files:** Create `launcher/src-tauri/src/core/manifest.rs`; Test: fixtures in `launcher/src-tauri/tests/fixtures/version_manifest_v2.json`.
+**Files:** Create `launcher/core/src/manifest.rs`; Test: fixtures in `launcher/core/tests/fixtures/version_manifest_v2.json`.
 
 **Produces:** `pub async fn fetch_manifest(base: &str) -> Result<Manifest, Error>`; `Manifest::find(&self, id: &str) -> Option<&VersionRef>` where `VersionRef { id: String, url: String, sha1: String }`.
 
@@ -61,7 +61,7 @@
 
 ### Task 4: Version JSON and library rules
 
-**Files:** Create `launcher/src-tauri/src/core/version.rs`; fixture `1.21.4.json` from Mojang.
+**Files:** Create `launcher/core/src/version.rs`; fixture `1.21.4.json` from Mojang.
 
 **Produces:** `pub fn resolve_libraries(v: &VersionJson, os: Os, arch: Arch) -> Vec<Library>`; `Library { name: String, path: String, url: String, sha1: String, size: u64, native: bool }`.
 
@@ -70,7 +70,7 @@
 
 ### Task 5: Verified parallel downloader
 
-**Files:** Create `launcher/src-tauri/src/core/download.rs`.
+**Files:** Create `launcher/core/src/download.rs`.
 
 **Produces:** `pub async fn download_all(items: Vec<DownloadItem>, concurrency: usize, progress: impl Fn(Progress) + Send + Sync) -> Result<(), Error>` with `DownloadItem { url, dest: PathBuf, sha1: String, size: u64 }`.
 
@@ -79,7 +79,7 @@
 
 ### Task 6: Assets and Java runtime
 
-**Files:** Create `launcher/src-tauri/src/core/assets.rs`, `launcher/src-tauri/src/core/java.rs`.
+**Files:** Create `launcher/core/src/assets.rs`, `launcher/core/src/java.rs`.
 
 **Produces:** `pub fn asset_items(index: &AssetIndex, assets_dir: &Path) -> Vec<DownloadItem>`; `pub async fn ensure_java(component: &str, runtimes_dir: &Path, progress) -> Result<PathBuf, Error>` returning the path to `javaw.exe`, using Mojang's runtime index for the version's `javaVersion.component`.
 
@@ -88,7 +88,7 @@
 
 ### Task 7: Fabric install
 
-**Files:** Create `launcher/src-tauri/src/core/fabric.rs`; fixture of a Fabric profile JSON for 1.21.4.
+**Files:** Create `launcher/core/src/fabric.rs`; fixture of a Fabric profile JSON for 1.21.4.
 
 **Produces:** `pub async fn fetch_fabric_profile(game: &str, loader: &str) -> Result<VersionJson, Error>`; `pub fn merge(base: VersionJson, fabric: VersionJson) -> VersionJson` (libraries appended, main class and arguments from Fabric).
 
@@ -97,7 +97,7 @@
 
 ### Task 8: Launch arguments
 
-**Files:** Create `launcher/src-tauri/src/core/launch.rs`.
+**Files:** Create `launcher/core/src/launch.rs`.
 
 **Produces:** `pub fn build_command(v: &VersionJson, ctx: &LaunchContext) -> Command` where `LaunchContext { java: PathBuf, game_dir: PathBuf, assets_dir: PathBuf, libraries_dir: PathBuf, natives_dir: PathBuf, account: LaunchAccount, memory_mb: u32 }`.
 
@@ -106,7 +106,7 @@
 
 ### Task 9: Instances
 
-**Files:** Create `launcher/src-tauri/src/core/instances.rs`.
+**Files:** Create `launcher/core/src/instances.rs`.
 
 **Produces:** `InstanceStore::new(root: PathBuf)`; methods `create(name, mc_version) -> Result<Instance>`, `list() -> Vec<Instance>`, `rename`, `duplicate`, `delete`; `Instance { id: String, name: String, mc_version: String, loader: Loader, dir: PathBuf }`.
 
@@ -115,7 +115,7 @@
 
 ### Task 10: Offline account
 
-**Files:** Create `launcher/src-tauri/src/core/accounts.rs`.
+**Files:** Create `launcher/core/src/accounts.rs`.
 
 **Produces:** `pub fn offline_account(name: &str) -> Result<Account, Error>`; `Account { name: String, uuid: String, kind: AccountKind }`. UUID is the version 3 (MD5) UUID of `"OfflinePlayer:" + name`.
 
@@ -124,7 +124,7 @@
 
 ### Task 11: Settings
 
-**Files:** Create `launcher/src-tauri/src/core/settings.rs`.
+**Files:** Create `launcher/core/src/settings.rs`.
 
 **Produces:** `Settings { memory_mb: u32, java_path: Option<PathBuf>, low_end_mode: bool, offline_accounts_enabled: bool }` with `load(path)` and `save(path)`. Defaults: `low_end_mode: true`, `offline_accounts_enabled: false`, `memory_mb` 2048, capped at 60 percent of installed RAM.
 
@@ -133,7 +133,7 @@
 
 ### Task 12: Install and launch pipeline
 
-**Files:** Create `launcher/src-tauri/src/core/pipeline.rs`, `launcher/src-tauri/src/commands.rs`.
+**Files:** Create `launcher/core/src/pipeline.rs`, `launcher/src-tauri/src/commands.rs` (app crate, thin wrappers over `cinder-core`).
 
 **Produces:** Tauri commands `list_instances`, `create_instance`, `play(instance_id, account_id)`, `list_versions`, `get_settings`, `save_settings`; events `install-progress` (`{stage, done, total}`) and `game-log` (`{line}`), `game-exit` (`{code}`).
 

@@ -1,6 +1,7 @@
 //! Mojang version JSON parsing and platform-specific library resolution.
 use std::collections::HashSet;
 use serde::Deserialize;
+use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Os { Windows, Linux, MacOs }
@@ -21,12 +22,30 @@ impl Arch {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct VersionJson {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(rename = "inheritsFrom", default)]
+    pub inherits_from: Option<String>,
+    #[serde(rename = "mainClass", default)]
+    pub main_class: Option<String>,
+    #[serde(rename = "minecraftArguments", default)]
+    pub minecraft_arguments: Option<String>,
+    #[serde(default)]
+    pub arguments: Option<VersionArguments>,
     #[serde(default)]
     pub libraries: Vec<VersionLibrary>,
     #[serde(rename = "javaVersion", default)]
     pub java_version: Option<JavaVersion>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct VersionArguments {
+    #[serde(default)]
+    pub game: Vec<Value>,
+    #[serde(default)]
+    pub jvm: Vec<Value>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -94,19 +113,13 @@ pub struct Library {
     pub native: bool,
 }
 
-/// Resolves applicable artifacts and native classifiers for a platform.
-/// Rule evaluation starts denied when rules exist; the last matching allow or
-/// disallow action wins. Libraries without rules are allowed. Duplicate paths
-/// are returned only once, preserving the first declaration.
 pub fn resolve_libraries(version: &VersionJson, os: Os, arch: Arch) -> Vec<Library> {
     let mut resolved = Vec::new();
     let mut seen_paths = HashSet::new();
-
     for library in &version.libraries {
         if !library_is_allowed(library.rules.as_deref(), os, arch) { continue; }
         let repository = library.url.as_deref().unwrap_or("https://libraries.minecraft.net/");
         let repository = format!("{}/", repository.trim_end_matches('/'));
-
         if let Some(downloads) = &library.downloads {
             if let Some(artifact) = &downloads.artifact {
                 push_artifact(&mut resolved, &mut seen_paths, &library.name, artifact, &repository, false);
@@ -142,24 +155,14 @@ fn library_is_allowed(rules: Option<&[LibraryRule]>, os: Os, arch: Arch) -> bool
     allowed
 }
 
-fn push_artifact(
-    output: &mut Vec<Library>,
-    seen_paths: &mut HashSet<String>,
-    name: &str,
-    artifact: &Artifact,
-    repository: &str,
-    native: bool,
-) {
+fn push_artifact(output: &mut Vec<Library>, seen_paths: &mut HashSet<String>, name: &str, artifact: &Artifact, repository: &str, native: bool) {
     let path = artifact.path.clone().or_else(|| maven_path(name)).unwrap_or_default();
     if path.is_empty() || !seen_paths.insert(path.clone()) { return; }
     let url = if artifact.url.is_empty() { format!("{}{}", repository, path) } else { artifact.url.clone() };
     output.push(Library {
-        name: name.to_owned(),
-        path,
-        url,
+        name: name.to_owned(), path, url,
         sha1: artifact.sha1.clone().unwrap_or_default(),
-        size: artifact.size.unwrap_or_default(),
-        native,
+        size: artifact.size.unwrap_or_default(), native,
     });
 }
 
@@ -182,7 +185,6 @@ fn maven_path(coordinate: &str) -> Option<String> {
 #[cfg(test)]
 mod unit_tests {
     use super::{maven_path, Arch, Os};
-
     #[test]
     fn maven_coordinate_becomes_repository_path() {
         assert_eq!(maven_path("org.lwjgl:lwjgl:3.3.3:natives-windows").as_deref(),

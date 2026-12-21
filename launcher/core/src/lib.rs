@@ -2,12 +2,14 @@
 
 pub mod assets;
 pub mod download;
+pub mod fabric;
 pub mod java;
 pub mod manifest;
 pub mod version;
 
 pub use assets::{asset_items, AssetIndex, AssetObject};
 pub use download::{download_all, DownloadItem, Progress};
+pub use fabric::{fetch_fabric_profile, merge as merge_fabric_profile, Error as FabricError, FABRIC_META_BASE_URL};
 pub use java::{ensure_java, Error as JavaError, JAVA_RUNTIME_INDEX_URL};
 pub use manifest::{Error as ManifestError, Manifest, VersionRef};
-pub use version::{resolve_libraries, Arch, JavaVersion, Library, Os, VersionJson};
+pub use version::{resolve_libraries, Arch, JavaVersion, Library, Os, VersionArguments, VersionJson};

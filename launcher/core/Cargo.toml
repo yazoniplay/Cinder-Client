@@ -1,0 +1,8 @@
+[package]
+name = "cinder-core"
+version = "0.1.0"
+description = "Launcher logic with no UI dependencies"
+authors = ["yazoniplay"]
+edition = "2024"
+
+[dependencies]

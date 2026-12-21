@@ -1,0 +1,76 @@
+@import '@fontsource/bricolage-grotesque/latin-400.css';
+@import '@fontsource/bricolage-grotesque/latin-500.css';
+@import '@fontsource/bricolage-grotesque/latin-700.css';
+
+:root {
+  --bg: #14110f;
+  --surface: #1e1a17;
+  --raised: #28231f;
+  --line: rgb(255 240 230 / 0.07);
+  --text: #efe8e1;
+  --text-dim: #a0968c;
+  --ember: #ff6a1f;
+  --ember-press: #c94a0c;
+
+  --radius: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --font: 'Bricolage Grotesque', system-ui, sans-serif;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.25rem;
+  --text-xl: 2rem;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+/* Low-end mode (default) and reduced-motion both switch all motion off. */
+:root[data-low-end='true'] *,
+:root[data-low-end='true'] *::before,
+:root[data-low-end='true'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

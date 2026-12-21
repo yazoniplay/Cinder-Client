@@ -37,12 +37,12 @@
   .brand-mark { color: #f2e8e0; font-size: 24px; font-weight: 700; letter-spacing: -.1em; transform-origin: center; animation: cinder-mark-arrive 820ms 150ms var(--motion-spring) both; }
   .brand-mark span { color: var(--ember); }
   nav { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px; border: 1px solid rgb(255 255 255 / .055); border-radius: 999px; background: rgb(31 30 31 / .76); }
-  .rail-button { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #aaa5a2; background: transparent; transition: background 260ms ease, color 260ms ease, transform 360ms var(--motion-spring); animation: cinder-icon-arrive 560ms calc(260ms + var(--item-index, 0) * 70ms) var(--motion-spring) both; }
+  .rail-button { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #aaa5a2; background: transparent; transition: background 260ms ease, color 260ms ease, transform 360ms var(--motion-spring); }
+  .rail-button :global(svg) { animation: cinder-icon-arrive 560ms calc(260ms + var(--item-index, 0) * 70ms) var(--motion-spring) both; }
   .rail-button:not(:disabled) { cursor: pointer; }
   .rail-button:hover { color: #fff; background: rgb(255 255 255 / .09); transform: translateY(-2px) scale(1.055); }
   .rail-button:active { transform: translateY(0) scale(.93); transition-duration: 100ms; }
   .rail-button.active { color: var(--ember); background: rgb(255 255 255 / .075); }
-  .rail-button.active :global(svg) { filter: none; }
   .rail-button:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
   .rail-foot { width: 5px; height: 5px; border-radius: 50%; background: var(--ember); opacity: .8; }
   @media (max-width: 700px) {

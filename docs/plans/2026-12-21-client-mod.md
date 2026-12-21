@@ -60,17 +60,17 @@
 ### Task 2: Module system core
 
 **Files:**
-- Create: `src/main/java/dev/cinder/module/Module.java`, `ModuleManager.java`
+- Create: `src/main/java/dev/cinder/module/CinderModule.java`, `ModuleManager.java`
 - Test: `src/test/java/dev/cinder/module/ModuleManagerTest.java`
 
 **Interfaces:**
 - Produces:
-  - `public abstract class Module { public Module(String id, String displayName); public String id(); public String displayName(); public boolean isEnabled(); public void setEnabled(boolean enabled); protected void onEnable(); protected void onDisable(); }`
-  - `public final class ModuleManager { public void register(Module m); public Optional<Module> get(String id); public List<Module> all(); public void toggle(String id); }`
+  - `public abstract class CinderModule { protected CinderModule(String id, String displayName); public String id(); public String displayName(); public boolean isEnabled(); public void setEnabled(boolean enabled); protected void onEnable(); protected void onDisable(); }`
+  - `public final class ModuleManager { public void register(CinderModule m); public Optional<CinderModule> get(String id); public List<CinderModule> all(); public void toggle(String id); }`
 
-- [ ] **Step 1: Write tests** in `ModuleManagerTest`: `registerRejectsDuplicateId` (throws `IllegalArgumentException`), `toggleFlipsEnabledAndCallsHooks` (a test module counts `onEnable`/`onDisable` calls, each exactly once per change), `setEnabledToSameValueDoesNotCallHooks`, `allKeepsRegistrationOrder`.
+- [ ] **Step 1: Write tests** in `ModuleManagerTest`: `registerRejectsDuplicateId` (throws `IllegalArgumentException`), `toggleFlipsEnabledAndCallsHooks` (a test module counts `onEnable`/`onDisable` calls, each exactly once per change), `setEnabledToSameValueDoesNotCallHooks`, `allKeepsRegistrationOrder`, `toggleUnknownIdThrows` (throws `IllegalArgumentException`). `all()` returns a live read-only view created once, so render-path callers do not allocate.
 - [ ] **Step 2: Run `./gradlew test --tests '*ModuleManagerTest'`; expect compile failure.**
-- [ ] **Step 3: Implement `Module` and `ModuleManager`** with a `LinkedHashMap` for ordering.
+- [ ] **Step 3: Implement `CinderModule` and `ModuleManager`** with a `LinkedHashMap` for ordering.
 - [ ] **Step 4: Run the tests; expect all pass.**
 - [ ] **Step 5: Commit** `Add module system core` and push.
 
@@ -81,7 +81,7 @@
 - Test: `src/test/java/dev/cinder/config/CinderConfigTest.java`
 
 **Interfaces:**
-- Consumes: `ModuleManager`, `Module` from Task 2.
+- Consumes: `ModuleManager`, `CinderModule` from Task 2.
 - Produces: `public final class CinderConfig { public CinderConfig(Path file); public void load(ModuleManager modules); public void save(ModuleManager modules); }`. File shape: `{"modules": {"<id>": {"enabled": true}}}`.
 
 - [ ] **Step 1: Write tests** (using `@TempDir`): `saveThenLoadRestoresEnabledState`, `loadMissingFileKeepsDefaults`, `loadCorruptFileKeepsDefaultsAndDoesNotThrow`, `loadEmptyFileKeepsDefaults`, `unknownModuleIdsSurviveASaveRoundTrip` (an id with no registered module is still in the file after `load` then `save`).
@@ -113,12 +113,12 @@
 
 **Files:**
 - Create: `src/main/java/dev/cinder/util/CpsTracker.java`
-- Create: `src/client/java/dev/cinder/module/hud/FpsModule.java`, `CpsModule.java`, `KeystrokesModule.java`, `HudRenderer.java`
+- Create: `src/client/java/dev/cinder/module/hud/FpsCinderModule.java`, `CpsCinderModule.java`, `KeystrokesCinderModule.java`, `HudRenderer.java`
 - Test: `src/test/java/dev/cinder/util/CpsTrackerTest.java`
 
 **Interfaces:**
 - Produces: `public final class CpsTracker { public CpsTracker(LongSupplier nowMillis); public void click(); public int cps(); }` (counts clicks in the last 1000 ms).
-- Consumes: `Module` base; `HudRenderer` registers one `HudRenderCallback` that draws each enabled HUD module at a fixed top-left stack.
+- Consumes: `CinderModule` base; `HudRenderer` registers one `HudRenderCallback` that draws each enabled HUD module at a fixed top-left stack.
 
 - [ ] **Step 1: Write tests** with a fake clock: `noClicksIsZero`, `countsClicksInsideWindow`, `dropsClicksOlderThanOneSecond`, `clickExactlyOneSecondOldIsExcluded`.
 - [ ] **Step 2: Run; expect compile failure. Implement `CpsTracker`; run; expect pass.**
@@ -129,7 +129,7 @@
 ### Task 6: Zoom
 
 **Files:**
-- Create: `src/client/java/dev/cinder/module/ZoomModule.java`, `src/client/java/dev/cinder/mixin/GameRendererMixin.java`, `src/main/resources/cinder.mixins.json`
+- Create: `src/client/java/dev/cinder/module/ZoomCinderModule.java`, `src/client/java/dev/cinder/mixin/GameRendererMixin.java`, `src/main/resources/cinder.mixins.json`
 - Modify: `fabric.mod.json` (mixin config), `Keybinds.java`
 
 **Interfaces:**
@@ -143,10 +143,10 @@
 ### Task 7: Fullbright
 
 **Files:**
-- Create: `src/client/java/dev/cinder/module/FullbrightModule.java`
+- Create: `src/client/java/dev/cinder/module/FullbrightCinderModule.java`
 
 **Interfaces:**
-- Consumes: `Module.onEnable`/`onDisable`.
+- Consumes: `CinderModule.onEnable`/`onDisable`.
 
 - [ ] **Step 1: On enable, store the current gamma and raise it above the slider maximum; on disable, restore exactly the stored value.** Use an accessor or mixin because the vanilla option clamps its value.
 - [ ] **Step 2: Make sure the original gamma is saved only once per enable, and that quitting the game while enabled does not write the raised value into `options.txt`.**

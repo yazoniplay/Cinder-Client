@@ -79,7 +79,7 @@ pub fn build_command(version: &VersionJson, ctx: &LaunchContext) -> Command {
             append_argument(argument, &mut jvm_args);
         }
     }
-    let classpath_placeholder = format!("${classpath}");
+    let classpath_placeholder = ["$", "{", "classpath", "}"].concat();
     let mut skip_classpath_value = false;
     for argument in jvm_args {
         if skip_classpath_value {

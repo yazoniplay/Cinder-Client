@@ -12,6 +12,8 @@ A branded setup of our own, so players install one app and get a Minecraft with 
 - Client: module system with an in-game menu (Right Shift) to toggle modules. First modules: HUD (FPS, CPS, keystrokes), zoom, fullbright. Settings persist to a JSON file.
 - Launcher: reads Mojang's version manifest, downloads and hash-verifies the game, libraries and assets, installs Fabric Loader, installs the Cinder client jar, provides a matching Java runtime, launches the game and streams logs.
 - Accounts: Microsoft sign-in (real path) plus an Offline account for testing.
+- Looks like one product: a single visual identity (charcoal and ember orange) shared by the client menu, HUD and launcher.
+- Smooth on old hardware. The reference machine is a 2013 Surface Pro 1. The client's own drawing stays under a fixed per-frame cost, has a low-end mode that turns animations off, and the launcher installs proven performance mods (installed from their official downloads, not bundled).
 
 ## Non-goals
 

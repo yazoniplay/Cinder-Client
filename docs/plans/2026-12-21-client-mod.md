@@ -20,6 +20,10 @@
 - Config file: `<game dir>/config/cinder.json`.
 - Commits are authored as yazoniplay, one focused change per commit, pushed straight to main, no branches. No tool or assistant names in commit messages, code, or docs.
 - No redistribution of Mojang files. No features that give an unfair advantage on servers that forbid them.
+- Low-end target: a 2013 Surface Pro 1 (dual-core i5, Intel HD 4000, 4 GB RAM). Everything the client draws must be cheap on that machine.
+- Render-path rules: zero object allocations per frame in HUD and menu drawing; no blur, no shaders, no render-to-texture; text strings cached and rebuilt only when their value changes; animations are simple time-based lerps and can be switched off.
+- Budget: the whole client HUD costs under 0.2 ms per frame on the target machine. This is measured on the device, not assumed.
+- Look: one visual identity across the menu and HUD. Charcoal surfaces (`#14110F`, `#1E1A17`), one ember accent (`#FF6A1F`), one typeface (Minecraft default font, to avoid a font atlas cost), 4 px corner radius drawn with plain fills, consistent 8 px spacing grid. No gradients, glow or drop-shadow stacks.
 
 ## Review Focus
 
@@ -28,6 +32,8 @@
 - CPS with no clicks in the last second shows `0`, and old clicks drop out of the window.
 - Disabling Fullbright or Zoom restores the player's original gamma, FOV and mouse sensitivity exactly.
 - Menu key pressed while typing in chat or a text field does not open the menu.
+- Low-end mode on: no animations run and the menu still opens, closes and toggles correctly.
+- HUD with every module enabled does not allocate per frame (checked with a profiler or allocation counter on the target machine).
 
 ---
 
@@ -88,6 +94,8 @@
 ### Task 4: In-game menu and keybind
 
 **Files:**
+- Create: `src/client/java/dev/cinder/ui/Theme.java` (colors, spacing and radius constants from Global Constraints), `src/client/java/dev/cinder/ui/Draw.java` (`static void roundedRect(GuiGraphics g, int x, int y, int w, int h, int color)` using plain fills, no allocation), `src/client/java/dev/cinder/ui/Anim.java` (`static float approach(float current, float target, float deltaSeconds, float speed)`)
+- Test: `src/test/java/dev/cinder/ui/AnimTest.java` (`approachReachesTargetAndNeverOvershoots`, `zeroDeltaDoesNotMove`), written before `Anim`
 - Create: `src/client/java/dev/cinder/ui/CinderMenuScreen.java`, `src/client/java/dev/cinder/input/Keybinds.java`
 - Modify: `src/client/java/dev/cinder/CinderClient.java`, `src/main/resources/assets/cinder/lang/en_us.json`
 
@@ -145,7 +153,21 @@
 - [ ] **Step 3: `./gradlew build`; manual check that toggling restores the brightness slider value.**
 - [ ] **Step 4: Commit** `Add fullbright module` and push.
 
-### Task 8: CI and release jar
+### Task 8: Low-end mode and frame-cost check
+
+**Files:**
+- Create: `src/main/java/dev/cinder/config/Settings.java`, `src/client/java/dev/cinder/ui/FrameTimer.java`
+- Modify: `CinderConfig.java` (persist `lowEndMode`), `CinderMenuScreen.java` (toggle), `HudRenderer.java`
+
+**Interfaces:**
+- Produces: `Settings.lowEndMode()` (boolean, default `true` so the first launch on weak hardware is safe); when on, `Anim.approach` callers skip animation and snap to target. `FrameTimer` records the nanoseconds spent inside `HudRenderer` and exposes the average over the last 120 frames, shown in the menu footer when a debug toggle is on.
+
+- [ ] **Step 1: Write a test** that `lowEndMode` round-trips through `CinderConfig` and defaults to `true` when absent.
+- [ ] **Step 2: Implement; run tests; expect pass.**
+- [ ] **Step 3: Manual check on the Surface Pro 1 (requires the device):** read the HUD cost from the menu footer with all modules on; it must be under 0.2 ms. If not, report the number and fix the slowest module before moving on.
+- [ ] **Step 4: Commit** `Add low-end mode and HUD frame timer` and push.
+
+### Task 9: CI and release jar
 
 **Files:**
 - Create: `.github/workflows/build.yml`

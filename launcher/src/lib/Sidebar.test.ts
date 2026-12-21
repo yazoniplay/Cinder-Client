@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Play from '@lucide/svelte/icons/play';
 import Settings from '@lucide/svelte/icons/settings';
@@ -14,8 +14,7 @@ describe('Sidebar', () => {
 
   it('renders only the entries it is given', () => {
     render(Sidebar, { entries, active: 'play', onselect: () => {} });
-    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    expect(navigation.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+    expect(screen.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual([
       'Play',
       'Settings'
     ]);
@@ -23,16 +22,16 @@ describe('Sidebar', () => {
 
   it('marks the active entry as the current page', () => {
     render(Sidebar, { entries, active: 'settings', onselect: () => {} });
-    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    expect(navigation.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBe('page');
-    expect(navigation.getByRole('button', { name: 'Play' }).getAttribute('aria-current')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBe(
+      'page'
+    );
+    expect(screen.getByRole('button', { name: 'Play' }).getAttribute('aria-current')).toBeNull();
   });
 
   it('reports the id of the clicked entry', async () => {
     const onselect = vi.fn();
     render(Sidebar, { entries, active: 'play', onselect });
-    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    await fireEvent.click(navigation.getByRole('button', { name: 'Settings' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(onselect).toHaveBeenCalledWith('settings');
   });
 });

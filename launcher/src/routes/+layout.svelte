@@ -14,7 +14,7 @@
   onMount(() => {
     // Keep motion disabled on dual-core/unknown hardware; capable PCs get the full motion language.
     const cores = navigator.hardwareConcurrency || 2;
-    document.documentElement.dataset.lowEnd = String(cores <= 2);
+    document.documentElement.dataset.lowEnd = String(cores <= 4);
   });
 </script>
 

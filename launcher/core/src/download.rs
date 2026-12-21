@@ -168,7 +168,7 @@ where F: Fn(Progress) + Send + Sync {
     file.sync_all().await.map_err(|source| io_error(&part_path, source))?;
     drop(file);
 
-    let actual_hash = format!("{:x}", hasher.finalize());
+    let actual_hash = hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect::<String>();
     if actual_hash != expected_hash {
         return Err(Error::HashMismatch { path: item.dest.clone(), expected: expected_hash, actual: actual_hash });
     }
@@ -190,7 +190,7 @@ async fn hash_file(path: &Path) -> Result<(u64, String), Error> {
         size = size.saturating_add(u64::try_from(read).unwrap_or(u64::MAX));
         hasher.update(&buffer[..read]);
     }
-    Ok((size, format!("{:x}", hasher.finalize())))
+    Ok((size, hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect::<String>()))
 }
 
 fn update_progress<F>(state: &Mutex<Progress>, callback: &F, update: impl FnOnce(&mut Progress))

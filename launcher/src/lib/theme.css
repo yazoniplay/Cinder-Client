@@ -26,17 +26,15 @@
   --text-lg: 1.25rem;
   --text-xl: 2rem;
 
+  --motion-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
   color-scheme: dark;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-html,
-body {
+html, body {
   margin: 0;
   height: 100%;
   background: var(--bg);
@@ -48,29 +46,55 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-}
+button { font: inherit; color: inherit; }
 
 :focus-visible {
   outline: 2px solid var(--ember);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-/* Low-end mode (default) and reduced-motion both switch all motion off. */
-:root[data-low-end='true'] *,
+/* Cinder motion language: short, spring-led movement using transform and opacity only. */
+@keyframes cinder-world-arrive {
+  from { opacity: 0.28; transform: scale(1.075); }
+  to { opacity: 1; transform: scale(1.025); }
+}
+@keyframes cinder-overlay-arrive {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@keyframes cinder-rise {
+  from { opacity: 0; transform: translate3d(0, 17px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cinder-rail-arrive {
+  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cinder-status-breathe {
+  0%, 100% { opacity: 0.78; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes cinder-mark-arrive {
+  0% { opacity: 0; transform: scale(0.74) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes cinder-icon-arrive {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Low-end mode and OS reduced-motion preference always win. */
+:root[data-low-end='true'] *, 
 :root[data-low-end='true'] *::before,
 :root[data-low-end='true'] *::after {
   transition: none !important;
   animation: none !important;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

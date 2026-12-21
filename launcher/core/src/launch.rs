@@ -41,7 +41,9 @@ pub struct LaunchContext {
 impl LaunchContext {
     fn placeholder_values(&self, version: &VersionJson, classpath: &str) -> Vec<(&'static str, String)> {
         let version_id = version.id.as_deref().unwrap_or("unknown");
-        let asset_index = version.inherits_from.as_deref().unwrap_or(version_id);
+        let asset_index = version.asset_index.as_ref().map(|index| index.id.as_str())
+            .or(version.inherits_from.as_deref()).unwrap_or(version_id);
+        let version_type = version.version_type.as_deref().unwrap_or("release");
         vec![
             ("auth_player_name", self.account.name.clone()),
             ("version_name", version_id.to_owned()),
@@ -53,7 +55,7 @@ impl LaunchContext {
             ("user_type", self.account.user_type.clone()),
             ("clientid", String::new()),
             ("auth_xuid", String::new()),
-            ("version_type", "release".to_owned()),
+            ("version_type", version_type.to_owned()),
             ("natives_directory", self.natives_dir.to_string_lossy().into_owned()),
             ("library_directory", self.libraries_dir.to_string_lossy().into_owned()),
             ("classpath", classpath.to_owned()),
@@ -90,7 +92,7 @@ pub fn build_command(version: &VersionJson, ctx: &LaunchContext) -> Command {
             skip_classpath_value = true;
             continue;
         }
-        if argument.contains(&classpath_placeholder) {
+        if argument.contains(&classpath_placeholder) || argument.starts_with("-Djava.library.path=") {
             continue;
         }
         command.arg(substitute(&argument, &placeholders));
@@ -189,7 +191,7 @@ fn rules_allow(rules: Option<&Value>) -> bool {
 fn substitute(argument: &str, values: &[(&str, String)]) -> String {
     let mut output = argument.to_owned();
     for (key, value) in values {
-        output = output.replace(&format!("${{key}}"), value);
+        output = output.replace(&format!("${{{}}}", key), value);
     }
     output
 }
@@ -206,6 +208,8 @@ mod tests {
             "id": "fabric-loader-0.16.10-1.21.4",
             "inheritsFrom": "1.21.4",
             "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+            "type": "release",
+            "assetIndex": {"id": "test-assets"},
             "arguments": {
                 "jvm": ["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"],
                 "game": [
@@ -253,6 +257,11 @@ mod tests {
     #[test]
     fn replaces_all_placeholders() {
         assert!(args().iter().all(|arg| !arg.contains("${")));
+        let args = args();
+        let asset_index = args.iter().position(|arg| arg == "--assetIndex").expect("asset index arg");
+        assert_eq!(args[asset_index + 1], "test-assets");
+        let version_type = args.iter().position(|arg| arg == "--versionType").expect("version type arg");
+        assert_eq!(args[version_type + 1], "release");
     }
 
     #[test]
@@ -268,6 +277,7 @@ mod tests {
         assert_eq!(classpath.matches("lwjgl-3.3.3.jar").count(), 1);
         assert_eq!(classpath.matches("1.21.4.jar").count(), 1);
         assert_eq!(args.iter().filter(|arg| arg.as_str() == "-cp").count(), 1);
+        assert_eq!(args.iter().filter(|arg| arg.starts_with("-Djava.library.path=")).count(), 1);
     }
 
     #[test]

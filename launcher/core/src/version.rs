@@ -34,6 +34,10 @@ pub struct VersionJson {
     pub minecraft_arguments: Option<String>,
     #[serde(default)]
     pub arguments: Option<VersionArguments>,
+    #[serde(rename = "assetIndex", default)]
+    pub asset_index: Option<AssetIndexRef>,
+    #[serde(rename = "type", default)]
+    pub version_type: Option<String>,
     #[serde(default)]
     pub libraries: Vec<VersionLibrary>,
     #[serde(rename = "javaVersion", default)]
@@ -46,6 +50,11 @@ pub struct VersionArguments {
     pub game: Vec<Value>,
     #[serde(default)]
     pub jvm: Vec<Value>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct AssetIndexRef {
+    pub id: String,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

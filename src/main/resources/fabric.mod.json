@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "cinder",
+	"version": "${version}",
+	"name": "Cinder Client",
+	"description": "A lightweight client with an in-game menu, HUD modules, zoom and fullbright.",
+	"authors": ["yazoniplay"],
+	"contact": {
+		"sources": "https://github.com/yazoniplay/Cinder-Client"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.cinder.CinderClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

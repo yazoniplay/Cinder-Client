@@ -42,8 +42,8 @@ fn item(server: &MockServer, destination: PathBuf) -> DownloadItem {
 #[tokio::test]
 async fn skips_existing_file_with_matching_sha1() {
     let server = MockServer::start().await;
-    Mock::given(method("GET")).and(path("/file")).expect(0)
-        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY))
+    Mock::given(method("GET")).and(path("/file"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY)).expect(0)
         .mount(&server).await;
     let directory = TestDirectory::new();
     let destination = directory.file("cached.jar");
@@ -58,8 +58,8 @@ async fn skips_existing_file_with_matching_sha1() {
 #[tokio::test]
 async fn redownloads_file_with_wrong_sha1() {
     let server = MockServer::start().await;
-    Mock::given(method("GET")).and(path("/file")).expect(1)
-        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY))
+    Mock::given(method("GET")).and(path("/file"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY)).expect(1)
         .mount(&server).await;
     let directory = TestDirectory::new();
     let destination = directory.file("outdated.jar");
@@ -151,8 +151,8 @@ async fn zero_concurrency_is_rejected() {
 #[tokio::test]
 async fn duplicate_destinations_are_rejected_before_network_requests() {
     let server = MockServer::start().await;
-    Mock::given(method("GET")).and(path("/file")).expect(0)
-        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY))
+    Mock::given(method("GET")).and(path("/file"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(BODY)).expect(0)
         .mount(&server).await;
     let directory = TestDirectory::new();
     let destination = directory.file("duplicate.jar");

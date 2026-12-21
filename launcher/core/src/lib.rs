@@ -1,5 +1,9 @@
 //! Launcher logic that does not depend on the UI: manifests, downloads, instances, accounts.
 
+pub mod manifest;
+
+pub use manifest::{Error as ManifestError, Manifest, VersionRef};
+
 #[cfg(test)]
 mod tests {
     #[test]

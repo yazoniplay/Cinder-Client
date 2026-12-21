@@ -25,6 +25,15 @@ impl Arch {
 pub struct VersionJson {
     #[serde(default)]
     pub libraries: Vec<VersionLibrary>,
+    #[serde(rename = "javaVersion", default)]
+    pub java_version: Option<JavaVersion>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct JavaVersion {
+    pub component: String,
+    #[serde(rename = "majorVersion", default)]
+    pub major_version: Option<u32>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

@@ -47,3 +47,14 @@ fn artifact_metadata_is_preserved() {
     assert_eq!(lwjgl.sha1, "1111111111111111111111111111111111111111");
     assert_eq!(lwjgl.size, 100000);
 }
+
+#[test]
+fn parses_java_runtime_component() {
+    let version: VersionJson = serde_json::from_str(
+        r#"{"javaVersion":{"component":"java-runtime-delta","majorVersion":21}}"#,
+    )
+    .expect("Java runtime metadata should parse");
+    let java = version.java_version.expect("Java runtime requirement should be present");
+    assert_eq!(java.component, "java-runtime-delta");
+    assert_eq!(java.major_version, Some(21));
+}

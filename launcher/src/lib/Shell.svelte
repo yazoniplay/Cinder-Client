@@ -41,7 +41,7 @@
 
 <style>
   .shell { position: relative; isolation: isolate; display: flex; width: 100%; height: 100vh; min-height: 0; overflow: hidden; background: #100e0d; }
-  .backdrop { position: absolute; z-index: -2; inset: -10px; background: url('/cinder-overworld.svg') center 53% / cover no-repeat; transform: scale(1.025); animation: cinder-world-arrive 1.45s var(--motion-smooth) both; }
+  .backdrop { position: absolute; z-index: -2; inset: -10px; background: url('https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg') center 53% / cover no-repeat; transform: scale(1.025); animation: cinder-world-arrive 1.45s var(--motion-smooth) both; }
   .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(13 12 12 / .94) 0%, rgb(13 12 12 / .76) 42%, rgb(13 12 12 / .67) 100%), linear-gradient(0deg, rgb(10 9 9 / .65), transparent 55%, rgb(10 9 9 / .5)); animation: cinder-overlay-arrive 1.1s ease-out both; }
   main { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column; }
   .topbar { height: 78px; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 34px; animation: cinder-rise 760ms 100ms var(--motion-spring) both; }

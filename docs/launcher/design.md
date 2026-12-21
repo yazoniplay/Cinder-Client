@@ -50,6 +50,10 @@ One app a player installs to get a polished, fast Minecraft setup with the Cinde
 
 Each phase ends in a working launcher.
 
+## Background artwork
+
+The launcher background uses the community Minecraft Java shader screenshot [Golden Sunbeams Through Tall Spruce Trees](https://wallpapers.9minecraft.net/golden-sunbeams-through-tall-spruce-trees/), served from 9Minecraft's image CDN. The public website uses [Misty Jungle River at Sunset](https://wallpapers.9minecraft.net/misty-jungle-river-at-sunset-2/). These are external community images, not original Cinder artwork.
+
 ## Left to the builder
 
 - Exact component structure inside the Svelte app, icon set (one consistent set), and installer settings.

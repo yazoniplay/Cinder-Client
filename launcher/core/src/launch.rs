@@ -1,6 +1,6 @@
 //! Construction of the Minecraft Java process command line.
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
 use serde_json::Value;
@@ -79,13 +79,29 @@ pub fn build_command(version: &VersionJson, ctx: &LaunchContext) -> Command {
             append_argument(argument, &mut jvm_args);
         }
     }
+    let classpath_placeholder = format!("${classpath}");
+    let mut skip_classpath_value = false;
     for argument in jvm_args {
+        if skip_classpath_value {
+            skip_classpath_value = false;
+            continue;
+        }
+        if matches!(argument.as_str(), "-cp" | "-classpath" | "--class-path") {
+            skip_classpath_value = true;
+            continue;
+        }
+        if argument.contains(&classpath_placeholder) {
+            continue;
+        }
         command.arg(substitute(&argument, &placeholders));
     }
 
     command.arg(format!("-Xmx{}M", ctx.memory_mb.max(512)));
     command.arg(format!("-Djava.library.path={}", ctx.natives_dir.display()));
     command.arg("-cp").arg(&classpath);
+    if let Some(main_class) = &version.main_class {
+        command.arg(main_class);
+    }
 
     if let Some(arguments) = &version.arguments {
         let mut game_args = Vec::new();
@@ -101,9 +117,6 @@ pub fn build_command(version: &VersionJson, ctx: &LaunchContext) -> Command {
         }
     }
 
-    if let Some(main_class) = &version.main_class {
-        command.arg(main_class);
-    }
     command
 }
 
@@ -181,8 +194,6 @@ fn substitute(argument: &str, values: &[(&str, String)]) -> String {
     output
 }
 
-#[allow(dead_code)]
-fn _path_is_absolute(path: &Path) -> bool { path.is_absolute() }
 
 #[cfg(test)]
 mod tests {
@@ -256,6 +267,15 @@ mod tests {
         assert!(classpath.contains("1.21.4.jar"));
         assert_eq!(classpath.matches("lwjgl-3.3.3.jar").count(), 1);
         assert_eq!(classpath.matches("1.21.4.jar").count(), 1);
+        assert_eq!(args.iter().filter(|arg| arg.as_str() == "-cp").count(), 1);
+    }
+
+    #[test]
+    fn main_class_precedes_game_arguments() {
+        let args = args();
+        let main = args.iter().position(|arg| arg == "net.fabricmc.loader.impl.launch.knot.KnotClient").unwrap();
+        let game = args.iter().position(|arg| arg == "--username").unwrap();
+        assert!(main < game);
     }
 
     #[test]

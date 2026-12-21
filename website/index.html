@@ -3,210 +3,260 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e9e8e3">
-  <meta name="description" content="Cinder is a lightweight Minecraft Java client and desktop launcher, designed around the parts that matter.">
-  <meta property="og:title" content="Cinder — More Minecraft. Less in the way.">
-  <meta property="og:description" content="A Minecraft Java client and launcher, built with intent.">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Cinder is a Minecraft Java Fabric client and desktop launcher, built around useful tools and a lightweight setup.">
+  <meta property="og:title" content="Cinder — One setup. Less friction.">
+  <meta property="og:description" content="A Minecraft Java client and desktop launcher, built around the game.">
   <meta property="og:image" content="https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Cinder — More Minecraft. Less in the way.</title>
+  <title>Cinder — Minecraft, made simpler.</title>
   <link rel="icon" href="assets/cinder-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
 
-  <div class="page-masthead">
-    <a class="masthead-brand" href="#top">CINDER<span>.</span></a>
-    <span class="masthead-context">MINECRAFT JAVA CLIENT</span>
-    <span class="masthead-status">IN DEVELOPMENT <i></i> 2026</span>
-  </div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Cinder home">
+      <img src="assets/cinder-mark.svg" alt="" width="34" height="34">
+      <span>CINDER<span class="brand-dot">.</span></span>
+    </a>
 
-  <main>
-    <section class="hero-frame" id="top" aria-labelledby="hero-title">
-      <div class="hero-image" aria-hidden="true">
-        <img src="https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg" alt="" fetchpriority="high">
-      </div>
-      <div class="hero-overlay" aria-hidden="true"></div>
+    <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+      <a href="#client">The client</a>
+      <a href="#launcher">Launcher</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+    </nav>
 
-      <header class="hero-nav">
-        <a class="hero-brand" href="#top" aria-label="Cinder home">
-          <img src="assets/cinder-mark.svg" alt="" width="34" height="34">
-          <span>CINDER<span>.</span></span>
-        </a>
-        <nav class="desktop-nav" id="site-navigation" aria-label="Main navigation">
-          <a href="#approach">Approach</a>
-          <a href="#features">The client</a>
-          <a href="#development">Development</a>
-        </nav>
-        <div class="nav-actions">
-          <a class="nav-github" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">
-            Explore the project <span aria-hidden="true">↗</span>
-          </a>
-          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-navigation">
-            <span></span><span></span>
-          </button>
-        </div>
-      </header>
-
-      <div class="hero-content">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-mark"></span> A MINECRAFT JAVA CLIENT</p>
-          <h1 id="hero-title">More Minecraft.<br><em>Less in the way.</em></h1>
-          <p class="hero-description">A lightweight client and desktop launcher, designed around the parts that matter — and quiet about everything else.</p>
-          <div class="hero-links">
-            <a class="button button-light" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">
-              Explore Cinder <span aria-hidden="true">↗</span>
-            </a>
-            <a class="quiet-link" href="#approach">Discover the idea <span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-
-        <aside class="hero-note" aria-label="Cinder design principles">
-          <div class="note-topline"><span>THE CINDER APPROACH</span><span>01 — 03</span></div>
-          <p>Made for the<br><em>moments that matter.</em></p>
-          <div class="note-divider"></div>
-          <div class="note-values">
-            <span>LIGHTWEIGHT</span>
-            <span>CONSIDERED</span>
-            <span>PLAYER FIRST</span>
-          </div>
-        </aside>
-      </div>
-
-      <div class="hero-footer">
-        <span><i class="status-pulse"></i> CURRENTLY IN DEVELOPMENT</span>
-        <span class="hero-footer-center">BUILT FOR JAVA EDITION</span>
-        <a href="#approach">SCROLL TO EXPLORE <i aria-hidden="true">↓</i></a>
-      </div>
-    </section>
-
-    <div class="ticker" aria-label="Cinder design principles">
-      <span>LESS CLUTTER</span><i></i><span>MORE CONTROL</span><i></i><span>BACK TO THE GAME</span><i></i><span>LESS CLUTTER</span>
+    <div class="header-actions">
+      <span class="release-label"><i></i> IN DEVELOPMENT</span>
+      <a class="header-button" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
+        <span></span><span></span>
+      </button>
     </div>
+  </header>
 
-    <section class="approach section-shell" id="approach">
-      <div class="section-topline reveal">
-        <span>01 / THE IDEA</span>
-        <span class="topline-rule"></span>
-        <span>A CLIENT SHOULD KNOW ITS PLACE</span>
-      </div>
-
-      <div class="approach-heading">
-        <h2 class="reveal">The game is the<br><em>whole point.</em></h2>
-        <div class="approach-copy reveal">
-          <p>Minecraft already gives you a world worth getting lost in. Cinder is being built to make getting there feel simpler: a focused client, useful tools, and a launcher that feels like part of the same experience.</p>
-          <a class="line-link" href="#features">A closer look <span aria-hidden="true">↘</span></a>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> A MINECRAFT JAVA CLIENT <span class="eyebrow-divider"></span> FABRIC</div>
+        <h1>One setup.<br><span>Less friction.</span></h1>
+        <p>Cinder brings a lightweight in-game client and a dedicated desktop launcher together. Useful tools, a cleaner setup, and more time in the world.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">Explore the project <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="#client">See what we're building <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-meta">
+          <span>MINECRAFT 1.21.4 TARGET</span><i></i><span>JAVA 21</span><i></i><span>OPEN SOURCE</span>
         </div>
       </div>
 
-      <div class="showcase" id="features">
-        <figure class="showcase-image reveal">
-          <img src="https://media2.9minecraft.net/wall/misty-jungle-river-at-sunset-2/misty-jungle-river-at-sunset-2-3840x2160.jpg" alt="Minecraft jungle river at sunset, captured with shader lighting" loading="lazy">
-          <figcaption>
-            <span>WORLD IN FRAME / 001</span>
-            <span>MINECRAFT JAVA EDITION</span>
-          </figcaption>
-        </figure>
-
-        <div class="showcase-copy reveal">
-          <p class="eyebrow eyebrow-dark">02 / THE EXPERIENCE</p>
-          <h3>Everything<br>in its <em>right place.</em></h3>
-          <p class="showcase-intro">The details should feel natural. Nothing should compete with the world you're here to play.</p>
-
-          <div class="feature-list">
-            <article class="feature-row">
-              <span class="feature-number">01</span>
-              <div><h4>A lighter foundation</h4><p>Careful performance choices, with lower-end hardware in mind.</p></div>
-              <span class="feature-arrow" aria-hidden="true">↗</span>
-            </article>
-            <article class="feature-row">
-              <span class="feature-number">02</span>
-              <div><h4>Useful, not noisy</h4><p>Everyday tools like HUD information and zoom, without the clutter.</p></div>
-              <span class="feature-arrow" aria-hidden="true">↗</span>
-            </article>
-            <article class="feature-row">
-              <span class="feature-number">03</span>
-              <div><h4>One considered setup</h4><p>A dedicated launcher for managing instances, profiles and play.</p></div>
-              <span class="feature-arrow" aria-hidden="true">↗</span>
-            </article>
-          </div>
-          <p class="feature-note">These are the project's design goals. Features and availability may change during development.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="manifesto">
-      <div class="manifesto-image" aria-hidden="true"></div>
-      <div class="manifesto-shade" aria-hidden="true"></div>
-      <div class="manifesto-content reveal">
-        <p class="eyebrow">03 / BUILT WITH INTENT</p>
-        <h2>Less between<br>you and <em>Minecraft.</em></h2>
-        <p>Not a hundred things asking for attention. Just a client and launcher shaped around a simple idea: make the experience better, then get out of the way.</p>
-        <span class="manifesto-index">CINDER — A DIFFERENT KIND OF CLIENT</span>
-      </div>
-      <div class="manifesto-side-label" aria-hidden="true">PLAY YOUR WAY / 001</div>
-    </section>
-
-    <section class="development section-shell" id="development">
-      <div class="section-topline reveal">
-        <span>04 / THE ROAD AHEAD</span>
-        <span class="topline-rule"></span>
-        <span>OPEN DEVELOPMENT</span>
-      </div>
-      <div class="development-grid">
-        <div class="development-intro reveal">
-          <h2>Good things<br>take <em>craft.</em></h2>
-          <p>Cinder is being built in the open, one part at a time. There isn't a public download yet — the focus is on getting the foundations right.</p>
-          <a class="button button-dark" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">Follow development <span aria-hidden="true">↗</span></a>
+      <div class="product-stage reveal" aria-label="Cinder desktop launcher early build preview">
+        <div class="stage-topline">
+          <span><b></b> CINDER DESKTOP</span>
+          <span>EARLY BUILD PREVIEW <span class="stage-index">01 / 03</span></span>
         </div>
 
-        <div class="roadmap reveal">
-          <div class="roadmap-heading"><span>PROJECT CHECK-IN</span><span>2026 / ONGOING</span></div>
-          <div class="roadmap-row">
-            <span class="roadmap-number">01</span>
-            <div class="roadmap-name"><strong>Client mod</strong><small>Core experience and in-game tools</small></div>
-            <span class="roadmap-state"><i></i> IN DEVELOPMENT</span>
+        <div class="launcher-window">
+          <div class="launcher-topbar">
+            <div class="window-brand"><span class="window-mark">C<span>.</span></span><span>CINDER CLIENT<small>MINECRAFT JAVA EDITION</small></span></div>
+            <div class="window-profile"><span class="profile-avatar">C</span><span>LOCAL PROFILE<small>Account not connected</small></span><span class="profile-chevron">⌄</span></div>
           </div>
-          <div class="roadmap-row">
-            <span class="roadmap-number">02</span>
-            <div class="roadmap-name"><strong>Desktop launcher</strong><small>Instances, profiles and setup</small></div>
-            <span class="roadmap-state"><i></i> IN DEVELOPMENT</span>
+
+          <div class="launcher-content">
+            <aside class="launcher-rail" aria-hidden="true">
+              <div class="rail-logo">C<span>.</span></div>
+              <div class="rail-active">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13.2 12 4l8 9.2M6.5 11.5V20h11v-8.5M10 20v-5h4v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="rail-spacer"></div>
+              <div class="rail-bottom">?</div>
+            </aside>
+
+            <div class="launcher-screen">
+              <img src="https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg" alt="" loading="lazy">
+              <div class="screen-shade"></div>
+              <div class="screen-content">
+                <div class="screen-kicker"><span></span> YOUR MINECRAFT LAUNCHER</div>
+                <div class="screen-main">
+                  <div class="screen-copy">
+                    <h2>CINDER<span>.</span></h2>
+                    <p>Your worlds. Your mods. Your way to play.<br>Everything you need, ready in one place.</p>
+                    <div class="screen-buttons">
+                      <button type="button" class="screen-play" disabled><span>▶</span> PLAY <i>→</i></button>
+                      <button type="button" class="screen-config" disabled>CONFIGURE</button>
+                    </div>
+                  </div>
+                  <div class="instance-card">
+                    <span class="instance-label">DEFAULT INSTANCE</span>
+                    <strong>Not installed yet</strong>
+                    <span class="instance-line"></span>
+                    <small>MINECRAFT JAVA</small>
+                  </div>
+                </div>
+                <div class="screen-bottom">
+                  <span><b>▦</b> MOD LIBRARY <small>COMING SOON</small></span>
+                  <span><i></i> BUILT FOR YOUR NEXT WORLD</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="roadmap-row">
-            <span class="roadmap-number">03</span>
-            <div class="roadmap-name"><strong>Public release</strong><small>Downloads and release notes</small></div>
-            <span class="roadmap-state roadmap-muted">NOT RELEASED</span>
-          </div>
-          <div class="roadmap-foot"><span>NO SHORTCUTS. NO EMPTY PROMISES.</span><span>✳</span></div>
+        </div>
+
+        <div class="stage-caption">
+          <span>THE CINDER LAUNCHER</span>
+          <span>EARLY UI / NOT A PUBLIC RELEASE</span>
+          <span>SCROLL TO EXPLORE <b>↓</b></span>
         </div>
       </div>
     </section>
 
-    <section class="closing-frame">
-      <div class="closing-image" aria-hidden="true"></div>
-      <div class="closing-overlay" aria-hidden="true"></div>
+    <section class="quick-facts" aria-label="Cinder project details">
+      <div><span class="fact-label">01 / CLIENT</span><strong>Fabric mod</strong><small>In-game tools</small></div>
+      <div><span class="fact-label">02 / LAUNCHER</span><strong>Tauri desktop app</strong><small>Windows first</small></div>
+      <div><span class="fact-label">03 / APPROACH</span><strong>Lightweight</strong><small>Low-end hardware in mind</small></div>
+      <div><span class="fact-label">04 / SOURCE</span><strong>Open development</strong><small>Built in public on GitHub</small></div>
+    </section>
+
+    <section class="client-section section-shell" id="client">
+      <div class="section-heading reveal">
+        <div>
+          <p class="section-kicker"><span>01</span> THE IN-GAME CLIENT</p>
+          <h2>The essentials.<br><em>Nothing extra.</em></h2>
+        </div>
+        <p class="section-description">Cinder's first client release is focused on a small set of useful tools. The goal is to make the details better without turning the game into a dashboard.</p>
+      </div>
+
+      <div class="client-showcase">
+        <div class="world-preview reveal">
+          <img src="https://media2.9minecraft.net/wall/misty-jungle-river-at-sunset-2/misty-jungle-river-at-sunset-2-3840x2160.jpg" alt="Minecraft jungle river and landscape rendered with shaders" loading="lazy">
+          <div class="world-vignette"></div>
+          <div class="world-label"><span>CLIENT ROADMAP</span><span>01 — 03</span></div>
+          <div class="world-overlay-note">
+            <span class="overlay-note-icon">C<span>.</span></span>
+            <span><b>BUILT AROUND THE GAME</b><small>First modules in development</small></span>
+          </div>
+          <span class="world-coordinate">JAVA EDITION / 1.21.4 TARGET</span>
+        </div>
+
+        <div class="module-list reveal">
+          <div class="module-list-top"><span>THE FIRST MODULES</span><span class="roadmap-pill"><i></i> PLANNED</span></div>
+          <article class="module-row">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18V6m0 12h16M8 15v-3m4 3V8m4 7V5m4 10v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <div><h3>HUD essentials</h3><p>FPS, CPS and keystrokes — the information you actually use.</p></div>
+            <span class="module-number">01</span>
+          </article>
+          <article class="module-row">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4M10.8 7.5v6.6M7.5 10.8h6.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <div><h3>Zoom</h3><p>Get a closer look with a dedicated, on-demand zoom.</p></div>
+            <span class="module-number">02</span>
+          </article>
+          <article class="module-row">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2M12 19.2v2M4.1 4.1l1.5 1.5m12.8 12.8 1.5 1.5M2.8 12h2m14.4 0h2M4.1 19.9l1.5-1.5M18.4 5.6l1.5-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <div><h3>Fullbright</h3><p>See clearly in darker areas without digging through settings.</p></div>
+            <span class="module-number">03</span>
+          </article>
+          <p class="module-footnote">These are planned first-release modules, not features available in a public download yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="launcher-section" id="launcher">
+      <div class="section-shell launcher-inner">
+        <div class="launcher-copy reveal">
+          <p class="section-kicker"><span>02</span> THE DESKTOP LAUNCHER</p>
+          <h2>Your setup.<br><em>All in one place.</em></h2>
+          <p>A dedicated desktop app is being built to handle the setup around Minecraft: versions, isolated instances, profiles, downloads and launching.</p>
+          <div class="launcher-points">
+            <div><span>01</span><b>Manage instances</b><small>Keep versions and game folders separate.</small></div>
+            <div><span>02</span><b>Set up the game</b><small>Install the game, Fabric and Cinder together.</small></div>
+            <div><span>03</span><b>Launch with confidence</b><small>Verify downloads and keep useful logs close.</small></div>
+          </div>
+          <p class="launcher-disclaimer">Launcher systems are under active development. Microsoft sign-in and public downloads are not available yet.</p>
+        </div>
+
+        <div class="launcher-art reveal">
+          <div class="launcher-art-image"></div>
+          <div class="launcher-art-shade"></div>
+          <div class="launcher-art-top"><span>CINDER DESKTOP</span><span>WINDOWS / FIRST TARGET</span></div>
+          <div class="launcher-feature-panel">
+            <span class="panel-label">ONE PLACE TO START</span>
+            <div class="panel-feature"><span class="panel-feature-icon">▤</span><span><b>Instances</b><small>Separate game setups</small></span><i>↗</i></div>
+            <div class="panel-feature"><span class="panel-feature-icon">⌘</span><span><b>Profiles</b><small>Saved configurations</small></span><i>↗</i></div>
+            <div class="panel-feature"><span class="panel-feature-icon">⇩</span><span><b>Verified setup</b><small>Game files and Java runtime</small></span><i>↗</i></div>
+            <div class="panel-panel-foot"><span>EARLY DEVELOPMENT</span><span class="panel-live"><i></i> IN PROGRESS</span></div>
+          </div>
+          <span class="launcher-art-index">CINDER / DESKTOP EXPERIENCE</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="performance-section" id="performance">
+      <div class="performance-bg"></div>
+      <div class="performance-inner section-shell reveal">
+        <p class="section-kicker"><span>03</span> PERFORMANCE BY DESIGN</p>
+        <h2>Good performance<br>shouldn't be a <em>luxury.</em></h2>
+        <p>Cinder is being designed with modest hardware in mind — including a low-end mode that keeps non-essential motion out of the way. No invented FPS promises. The aim is a client that stays considerate of the machine running it.</p>
+        <div class="performance-tags">
+          <span>LOW-END MODE</span><i></i><span>LIGHTWEIGHT CLIENT</span><i></i><span>MEASURED RENDER PATH</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="development-section section-shell" id="development">
+      <div class="section-heading reveal">
+        <div>
+          <p class="section-kicker"><span>04</span> DEVELOPMENT</p>
+          <h2>Built in the open.<br><em>Still taking shape.</em></h2>
+        </div>
+        <div class="development-summary">
+          <p>Cinder is an active project, not a finished download. Follow the repository to see what's changing and what comes next.</p>
+          <a class="button button-primary" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">Follow on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="progress-table reveal">
+        <div class="progress-head"><span>WORKSTREAM</span><span>STATUS</span><span>DETAIL</span></div>
+        <div class="progress-row"><b>01</b><strong>Fabric client foundation</strong><span class="progress-state active"><i></i> IN PROGRESS</span><small>Module system and client setup</small></div>
+        <div class="progress-row"><b>02</b><strong>In-game modules</strong><span class="progress-state planned"><i></i> PLANNED</span><small>HUD, zoom and fullbright</small></div>
+        <div class="progress-row"><b>03</b><strong>Desktop launcher</strong><span class="progress-state active"><i></i> IN PROGRESS</span><small>Interface and launcher core</small></div>
+        <div class="progress-row"><b>04</b><strong>Public release</strong><span class="progress-state planned"><i></i> NOT RELEASED</span><small>Installers and release channel</small></div>
+      </div>
+      <div class="development-foot"><span>TARGET: MINECRAFT JAVA 1.21.4 / JAVA 21</span><span>NO PUBLIC DOWNLOAD YET</span></div>
+    </section>
+
+    <section class="closing-section">
+      <div class="closing-image"></div>
+      <div class="closing-shade"></div>
       <div class="closing-content reveal">
-        <p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p>
-        <h2>Come see<br>what we're <em>building.</em></h2>
-        <a class="button button-light" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">Visit the GitHub project <span aria-hidden="true">↗</span></a>
+        <p class="section-kicker"><span>THE NEXT WORLD STARTS HERE</span></p>
+        <h2>Stay close<br>to the <em>build.</em></h2>
+        <a class="button button-primary" href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">Explore Cinder on GitHub <span aria-hidden="true">↗</span></a>
       </div>
-      <span class="closing-index">CINDER / JAVA EDITION</span>
     </section>
   </main>
 
   <footer class="site-footer">
-    <a class="footer-brand" href="#top"><img src="assets/cinder-mark.svg" alt="" width="30" height="30"><span>CINDER<span>.</span></span></a>
-    <p>A Minecraft Java client in the making.</p>
+    <a class="brand footer-brand" href="#top"><img src="assets/cinder-mark.svg" alt="" width="30" height="30"><span>CINDER<span class="brand-dot">.</span></span></a>
+    <p>Minecraft Java client and desktop launcher.</p>
     <div class="footer-links">
       <a href="https://github.com/yazoniplay/Cinder-Client" target="_blank" rel="noreferrer">GitHub ↗</a>
       <a href="https://github.com/yazoniplay/Cinder-Client/issues" target="_blank" rel="noreferrer">Report an issue ↗</a>
     </div>
-    <span class="copyright">© 2026 CINDER PROJECT</span>
+    <span class="footer-legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
   </footer>
 
   <script src="script.js"></script>

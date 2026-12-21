@@ -1,37 +1,33 @@
 (() => {
-  const menuButton = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.desktop-nav');
+  const button = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.main-nav');
 
-  if (menuButton && nav) {
-    const closeMenu = () => {
+  if (button && nav) {
+    const close = () => {
       nav.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Open navigation');
     };
 
-    menuButton.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('open');
-      menuButton.setAttribute('aria-expanded', String(isOpen));
-      menuButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+    button.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     });
 
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-
+    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape') close();
     });
-
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 720) closeMenu();
+      if (window.innerWidth > 720) close();
     }, { passive: true });
   }
 
-  const revealItems = document.querySelectorAll('.reveal');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = document.querySelectorAll('.reveal');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  if ('IntersectionObserver' in window && !reducedMotion) {
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -39,10 +35,9 @@
           currentObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
-
-    revealItems.forEach((item) => observer.observe(item));
+    }, { threshold: 0.1, rootMargin: '0px 0px -28px 0px' });
+    items.forEach((item) => observer.observe(item));
   } else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
+    items.forEach((item) => item.classList.add('is-visible'));
   }
 })();

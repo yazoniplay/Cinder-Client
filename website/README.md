@@ -1,17 +1,17 @@
 # Cinder website
 
-A standalone, dependency-free static landing page for Cinder Client.
+A standalone, dependency-free static website for Cinder Client.
 
 ## Preview locally
 
-Open `index.html` in a browser, or serve this folder with any static file server.
+Open \`index.html\` in a browser, or serve this folder with any static file server.
 
 ## Deploy
 
-The GitHub Actions workflow at `.github/workflows/website.yml` publishes this folder to GitHub Pages on pushes to `main` that change `website/**`.
+The GitHub Actions workflow at \`.github/workflows/website.yml\` publishes this folder to GitHub Pages on pushes to \`main\` that change \`website/**\`.
 
-Before the first deploy, enable GitHub Pages in repository Settings → Pages and set **Build and deployment → Source** to **GitHub Actions**. The workflow does not have permission to create the Pages site automatically.
+The page is intentionally product-focused: it presents the current launcher UI as an early-build preview, labels planned client modules as roadmap items, and does not advertise an installer or public release that does not exist yet.
 
-## Content notes
+## Artwork
 
-The site intentionally describes Cinder as in development. It links to the repository instead of advertising a nonexistent installer or release. Feature descriptions are based on the project's current design direction and may change as implementation progresses.
+Minecraft Java shader screenshots are loaded from the original 9Minecraft image CDN. See the repository's \`IMAGE-CREDITS.md\` for source pages and attribution notes.

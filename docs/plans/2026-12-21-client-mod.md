@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 21, Gradle with Fabric Loom, Fabric Loader, Fabric API, official Mojang mappings, JUnit 5, Gson (bundled with Minecraft).
 
-**Spec:** `docs/design.md`. The launcher is a separate repo and a separate plan, not covered here.
+**Spec:** `docs/design.md`. The launcher is in `launcher/` of the same repository and has its own plan (`docs/launcher/phase-1-launcher-core.md`).
 
 ## Global Constraints
 

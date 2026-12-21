@@ -35,10 +35,9 @@ A branded setup of our own, so players install one app and get a Minecraft with 
 2. Fork of vanilla via decompiled source. Full control but re-patching every version and redistribution limits make it a poor fit.
 3. Launcher only, using existing mods. Faster, but there is no Cinder-specific in-game experience.
 
-## Repositories
+## Repository
 
-- `Cinder-Client`: the Fabric mod (this repo).
-- `Cinder-Launcher`: the Tauri launcher (new repo, created when launcher work starts).
+One repository, `Cinder-Client`. The Fabric mod is at the root; the Tauri launcher lives in `launcher/` (see `docs/launcher/design.md`).
 
 ## Build order
 

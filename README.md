@@ -14,5 +14,6 @@ The jar is written to `build/libs/`. Put it in the `mods` folder of a Fabric 1.2
 
 ## Docs
 
-- [Design](docs/design.md)
+- [Client design](docs/design.md)
+- [Launcher design](docs/launcher/design.md)
 - [Implementation plan](docs/plans/2026-12-21-client-mod.md)

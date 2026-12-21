@@ -3,7 +3,9 @@ name: build
 on:
   push:
     branches: [main]
+    paths-ignore: ['launcher/**', 'docs/**']
   pull_request:
+    paths-ignore: ['launcher/**', 'docs/**']
 
 jobs:
   build:

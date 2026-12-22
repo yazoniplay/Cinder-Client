@@ -9,7 +9,7 @@ pub enum SettingsError {
     Io(#[from] io::Error),
     #[error("settings file is invalid: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("memory must be between 512 MB and 4096 MB")]
+    #[error("memory must be between 512 MB and 2048 MB")]
     InvalidMemory,
     #[error("Java path is invalid")]
     InvalidJavaPath,
@@ -30,7 +30,7 @@ impl Default for LauncherSettings {
 
 impl LauncherSettings {
     pub fn validate(&self) -> Result<(), SettingsError> {
-        if !(512..=4096).contains(&self.memory_mb) {
+        if !(512..=2048).contains(&self.memory_mb) {
             return Err(SettingsError::InvalidMemory);
         }
         if self.java_path.as_ref().is_some_and(|path| {

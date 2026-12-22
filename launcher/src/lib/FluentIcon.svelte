@@ -3,13 +3,13 @@
 </script>
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   {#if name === 'home'}
-    <path d="m3.75 10.5 8.25-7 8.25 7M5.75 9.25v10a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-10M9.25 20.25v-6.5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v6.5"/>
+    <path d="m3 10.7 8.1-7a1.4 1.4 0 0 1 1.8 0l8.1 7a1.2 1.2 0 0 1-1.6 1.8l-.9-.8v7.1a1.8 1.8 0 0 1-1.8 1.8h-3.2v-6.1h-3v6.1H7.3a1.8 1.8 0 0 1-1.8-1.8v-7.1l-.9.8A1.2 1.2 0 1 1 3 10.7Z" fill="currentColor" stroke="none"/>
   {:else if name === 'grid'}
-    <rect x="3.75" y="3.75" width="7" height="7" rx="1.6"/><rect x="13.25" y="3.75" width="7" height="7" rx="1.6"/><rect x="3.75" y="13.25" width="7" height="7" rx="1.6"/><rect x="13.25" y="13.25" width="7" height="7" rx="1.6"/>
+    <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2" fill="currentColor" stroke="none"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2" fill="currentColor" stroke="none"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2" fill="currentColor" stroke="none"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2" fill="currentColor" stroke="none"/>
   {:else if name === 'settings'}
-    <circle cx="12" cy="12" r="3.5"/><path d="m19.2 13.5 1.05.8-1.6 2.8-1.25-.48a7.7 7.7 0 0 1-1.55.9l-.2 1.35h-3.3l-.2-1.35a7.7 7.7 0 0 1-1.55-.9l-1.25.48-1.6-2.8 1.05-.8a7.1 7.1 0 0 1 0-1.8l-1.05-.8 1.6-2.8 1.25.48a7.7 7.7 0 0 1 1.55-.9l.2-1.35h3.3l.2 1.35a7.7 7.7 0 0 1 1.55.9l1.25-.48 1.6 2.8-1.05.8a7.1 7.1 0 0 1 0 1.8Z"/>
+    <path d="M10.1 2.8h3.8l.55 2.25c.6.2 1.15.52 1.65.95l2.2-.55 1.9 3.3-1.65 1.65c.12.65.12 1.3 0 1.95l1.65 1.65-1.9 3.3-2.2-.55c-.5.43-1.05.75-1.65.95l-.55 2.25h-3.8l-.55-2.25c-.6-.2-1.15-.52-1.65-.95l-2.2.55-1.9-3.3 1.65-1.65a5.4 5.4 0 0 1 0-1.95L3.8 8.75l1.9-3.3 2.2.55c.5-.43 1.05-.75 1.65-.95l.55-2.25Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3" fill="#1b1d20" stroke="none"/>
   {:else if name === 'person'}
-    <circle cx="12" cy="8" r="3.25"/><path d="M5 20c.45-3.25 3.15-5.25 7-5.25s6.55 2 7 5.25"/>
+    <circle cx="12" cy="7.5" r="4" fill="currentColor" stroke="none"/><path d="M4.2 20c.35-4.1 3.15-6.4 7.8-6.4s7.45 2.3 7.8 6.4c.05.65-.45 1.15-1.1 1.15H5.3c-.65 0-1.15-.5-1.1-1.15Z" fill="currentColor" stroke="none"/>
   {:else if name === 'signout'}
     <path d="M10 4.25H6.5a1.75 1.75 0 0 0-1.75 1.75v12A1.75 1.75 0 0 0 6.5 19.75H10M14.25 8.25 18 12l-3.75 3.75M18 12H9"/>
   {:else if name === 'play'}

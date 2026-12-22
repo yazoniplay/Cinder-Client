@@ -1,0 +1,98 @@
+import { invoke, isTauri } from '@tauri-apps/api/core';
+
+export interface Instance {
+  id: string;
+  name: string;
+  mc_version: string;
+}
+
+export interface Account {
+  name: string;
+  uuid: string;
+}
+
+export type Page = 'account' | 'home' | 'instances' | 'settings';
+
+const ACCOUNT_KEY = 'cinder.offlineAccount';
+const MOTION_KEY = 'cinder.motion';
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Storage is a convenience; the launcher still works without it.
+  }
+}
+
+export const app = $state({
+  page: 'home' as Page,
+  account: null as Account | null,
+  instances: [] as Instance[],
+  motion: false,
+  error: ''
+});
+
+export const desktop = isTauri();
+
+/** Runs a backend action and shows its error in the interface. */
+async function run(action: () => Promise<void>) {
+  app.error = '';
+  try {
+    if (!desktop) throw new Error('Open the desktop app to use this.');
+    await action();
+  } catch (error) {
+    app.error = error instanceof Error ? error.message : String(error);
+  }
+}
+
+export async function start() {
+  setMotion(read(MOTION_KEY) === 'on');
+  const name = read(ACCOUNT_KEY);
+  if (desktop) {
+    await run(async () => {
+      app.instances = await invoke<Instance[]>('list_instances');
+      if (name) app.account = await invoke<Account>('offline_account', { name });
+    });
+  }
+}
+
+export function setMotion(on: boolean) {
+  app.motion = on;
+  write(MOTION_KEY, on ? 'on' : 'off');
+  document.documentElement.dataset.lowEnd = String(!on);
+}
+
+export function signIn(name: string) {
+  return run(async () => {
+    app.account = await invoke<Account>('offline_account', { name });
+    write(ACCOUNT_KEY, app.account.name);
+  });
+}
+
+export function signOut() {
+  app.account = null;
+  write(ACCOUNT_KEY, null);
+}
+
+export function createInstance(name: string) {
+  return run(async () => {
+    const created = await invoke<Instance>('create_instance', { name });
+    app.instances = [...app.instances, created];
+  });
+}
+
+export function deleteInstance(id: string) {
+  return run(async () => {
+    await invoke('delete_instance', { id });
+    app.instances = app.instances.filter((instance) => instance.id !== id);
+  });
+}

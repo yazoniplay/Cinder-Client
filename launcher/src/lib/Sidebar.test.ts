@@ -28,6 +28,14 @@ describe('Sidebar', () => {
     expect(navigation.getByRole('button', { name: 'Play' }).getAttribute('aria-current')).toBeNull();
   });
 
+  it('offers sign out only when signed in', () => {
+    render(Sidebar, { entries, active: 'play', onselect: () => {} });
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+    cleanup();
+    render(Sidebar, { entries, active: 'play', signedIn: true, onselect: () => {} });
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  });
+
   it('reports the id of the clicked entry', async () => {
     const onselect = vi.fn();
     render(Sidebar, { entries, active: 'play', onselect });

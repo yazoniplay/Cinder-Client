@@ -6,7 +6,14 @@
   const instance = $derived(app.instances.find((item) => item.id === app.selectedInstanceId) ?? app.instances[0]);
   const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
 
-  function launch() {\n    if (!instance) { app.page = 'instances'; return; }\n    if (!app.installedInstanceIds.includes(instance.id)) { void installMinecraftInstance(instance.id); return; }\n    if (!app.account) { app.page = 'account'; return; }\n    void launchMinecraftInstance(instance.id);\n  }\n\n  function open(url: string) {
+  function launch() {
+    if (!instance) { app.page = 'instances'; return; }
+    if (!app.installedInstanceIds.includes(instance.id)) { void installMinecraftInstance(instance.id); return; }
+    if (!app.account) { app.page = 'account'; return; }
+    void launchMinecraftInstance(instance.id);
+  }
+
+  function open(url: string) {
     if (desktop) openUrl(url);
     else window.open(url, '_blank', 'noreferrer');
   }
@@ -110,8 +117,13 @@
   .feature-meta span { display:flex; align-items:center; gap:5px; }
   .actions { display:flex; align-items:center; gap:8px; margin-top:17px; }
   .launch,.secondary { height:34px; display:flex; align-items:center; gap:8px; padding:0 13px; border-radius:7px; font-size:9px; font-weight:900; letter-spacing:.06em; }
-  .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:1; cursor:pointer; transition:background .16s ease,transform .16s ease; }\n  .launch:hover:not(:disabled) { background:#bd5a2c; transform:translateY(-1px); }\n  .launch:disabled { opacity:.55; cursor:not-allowed; }
-  .instance-picker { display:flex; align-items:center; gap:9px; margin-top:10px; }\n  .instance-picker label { color:#9b928c; font-size:8px; font-weight:900; letter-spacing:.1em; }\n  .instance-picker select { max-width:245px; min-width:0; padding:7px 9px; border:1px solid rgb(255 255 255 / .14); border-radius:7px; background:#211b19; color:#e8dfda; font:inherit; font-size:9px; }\n  .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
+  .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:1; cursor:pointer; transition:background .16s ease,transform .16s ease; }
+  .launch:hover:not(:disabled) { background:#bd5a2c; transform:translateY(-1px); }
+  .launch:disabled { opacity:.55; cursor:not-allowed; }
+  .instance-picker { display:flex; align-items:center; gap:9px; margin-top:10px; }
+  .instance-picker label { color:#9b928c; font-size:8px; font-weight:900; letter-spacing:.1em; }
+  .instance-picker select { max-width:245px; min-width:0; padding:7px 9px; border:1px solid rgb(255 255 255 / .14); border-radius:7px; background:#211b19; color:#e8dfda; font:inherit; font-size:9px; }
+  .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
   .secondary { border:1px solid rgb(255 255 255 / .14); background:rgb(255 255 255 / .07); color:#eee; cursor:pointer; transition:background .16s ease; }
   .secondary:hover { background:rgb(255 255 255 / .13); }
   .launch-note { display:block; margin-top:7px; color:#8d8580; font-size:8px; }

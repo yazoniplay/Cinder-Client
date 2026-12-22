@@ -18,8 +18,8 @@
 
 <form class="settings" onsubmit={save}>
   <section class="setting-row">
-    <div><strong>Memory allocation</strong><small>Maximum RAM Minecraft may use. 1024 MB is the conservative default for older PCs.</small></div>
-    <label class="memory"><input type="number" min="512" max="4096" step="256" bind:value={app.settings.memory_mb} /> <span>MB</span></label>
+    <div><strong>Memory allocation</strong><small>Maximum RAM Minecraft may use. 1024 MB is the default; keep allocation below your PC's physical RAM.</small></div>
+    <label class="memory"><input type="number" min="512" max="2048" step="256" bind:value={app.settings.memory_mb} /> <span>MB</span></label>
   </section>
   <section class="setting-row">
     <div><strong>Java executable</strong><small>Leave blank to let Cinder manage the required Java runtime automatically.</small></div>

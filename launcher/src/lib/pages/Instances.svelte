@@ -1,10 +1,12 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
-  import { app, createInstance, deleteInstance } from '../state.svelte';
+  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance } from '../state.svelte';
 
   let name = $state('');
   let confirming = $state('');
+  let editing = $state('');
+  let editName = $state('');
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -103,6 +105,17 @@
         </div>
 
         <div class="instance-actions">
+          <button type="button" class:chosen={app.selectedInstanceId === instance.id} class="select-button" onclick={() => selectInstance(instance.id)}>{app.selectedInstanceId === instance.id ? 'SELECTED' : 'SELECT'}</button>
+          <button type="button" class="manage-button" title="Duplicate instance" aria-label="Duplicate {instance.name}" onclick={() => duplicateInstance(instance.id, `${instance.name} Copy`)}><FluentIcon name="copy" size={16} /></button>
+          {#if editing === instance.id}
+            <form class="rename-form" onsubmit={(event) => { event.preventDefault(); renameInstance(instance.id, editName); editing = ''; }}>
+              <input bind:value={editName} aria-label="New instance name" maxlength="48" />
+              <button type="submit" class="pill primary">SAVE</button>
+              <button type="button" class="pill" onclick={() => (editing = '')}>CANCEL</button>
+            </form>
+          {:else}
+            <button type="button" class="manage-button" title="Rename instance" aria-label="Rename {instance.name}" onclick={() => { editing = instance.id; editName = instance.name; }}><FluentIcon name="edit" size={16} /></button>
+          {/if}
           <span class="ready-label"><span class="ready-dot"></span> LOCAL</span>
           {#if confirming === instance.id}
             <div class="confirm">
@@ -163,6 +176,10 @@
   code { color:var(--text); font:inherit; letter-spacing:.05em; }
   .instance-actions { display:flex; align-items:center; gap:13px; flex:none; }
   .ready-label { display:flex; align-items:center; gap:6px; color:#a5c4a0; font-size:9px; font-weight:800; letter-spacing:.09em; }
+  .select-button { min-height:32px; padding:0 12px; border:1px solid rgb(255 106 31 / .3); border-radius:9px; color:#e7a27e; background:rgb(255 106 31 / .08); font-size:9px; font-weight:900; letter-spacing:.06em; cursor:pointer; }
+  .select-button.chosen { color:#fff; background:#9f4b27; border-color:#c66a3e; }
+  .rename-form { display:flex; align-items:center; gap:5px; }
+  .rename-form input { width:130px; min-width:0; }
   .manage-button { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--line); border-radius:11px; color:var(--text-dim); background:rgb(255 255 255 / .035); cursor:pointer; transition:all 180ms ease; }
   .manage-button:hover { color:#ff9a79; border-color:rgb(255 106 31 / .28); background:rgb(255 106 31 / .1); }
   .confirm { display:flex; gap:6px; }
@@ -180,7 +197,7 @@
     .instance-card { gap:13px; padding:14px; }
     .instance-icon { width:57px; height:57px; border-radius:15px; }
     .instance-icon img { width:37px; height:37px; }
-    .instance-actions { flex-direction:column; align-items:flex-end; gap:8px; }
+    .instance-actions { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:7px; }
     .ready-label { font-size:8px; }
   }
   @media(max-width:480px) {

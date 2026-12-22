@@ -212,7 +212,7 @@ pub fn save_player_skin(app: AppHandle, png_base64: String) -> Result<String, St
     if png_base64.len() > 2_000_000 { return Err("Skin image is too large (maximum 1.5 MB).".to_owned()); }
     let bytes = base64::engine::general_purpose::STANDARD.decode(png_base64)
         .map_err(|_| "Skin image data is invalid.".to_owned())?;
-    if bytes.len() < 8 || &bytes[..8] != b"\\x89PNG\\r\\n\\x1a\\n" {
+    if bytes.len() < 8 || &bytes[..8] != b"\x89PNG\r\n\x1a\n" {
         return Err("Choose a valid PNG skin file.".to_owned());
     }
     let path = app.path().app_data_dir().map_err(|e| e.to_string())?.join("player-skin.png");

@@ -4,6 +4,8 @@ export interface Instance {
   id: string;
   name: string;
   mc_version: string;
+  loader?: { type: 'vanilla' | 'fabric'; version?: string };
+  mods?: string[];
 }
 
 export interface Account {

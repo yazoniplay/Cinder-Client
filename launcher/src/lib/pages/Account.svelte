@@ -28,7 +28,9 @@
 {#if app.error}<p class="error" in:fade={{ duration: app.motion ? 220 : 0 }} role="alert">{app.error}</p>{/if}
 
 <style>
-  input.pill { transition: box-shadow 220ms ease, transform 220ms var(--motion-spring); }\n  input.pill:focus { transform: translateY(-2px); }\n  p { max-width: 420px; color: var(--text-dim); font-size: 13px; line-height: 1.8; }
+  input.pill { transition: box-shadow 220ms ease, transform 220ms var(--motion-spring); }
+  input.pill:focus { transform: translateY(-2px); }
+  p { max-width: 420px; color: var(--text-dim); font-size: 13px; line-height: 1.8; }
   form { display: flex; gap: 10px; }
   button { align-self: flex-start; }
 </style>

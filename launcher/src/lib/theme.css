@@ -101,3 +101,10 @@ input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 input.pill { font-weight: 500; cursor: text; min-width: 220px; }
 h2 { margin: 8px 0 16px; font-size: var(--text-xl); }
 .error { color: #ff9d7a; font-size: 13px; }
+
+:root[data-compact='true'] .content { padding-inline: 24px; }
+:root[data-compact='true'] .instance-card { min-height: 132px; padding: 12px; }
+:root[data-compact='true'] .grid { gap: 8px; }
+:root[data-compact='true'] .stat { padding: 9px; }
+:root[data-background='false'] .shell { background-image: none; }
+:root[data-background='false'] .feature-art { display: none; }

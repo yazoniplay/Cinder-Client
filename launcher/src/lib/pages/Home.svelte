@@ -1,14 +1,13 @@
 <script lang="ts">
   import { openUrl } from '@tauri-apps/plugin-opener';
   import FluentIcon from '../FluentIcon.svelte';
-  import { app, desktop, launchMinecraftInstance, installMinecraftInstance, selectInstance } from '../state.svelte';
+  import { app, desktop, launchMinecraftInstance, selectInstance } from '../state.svelte';
 
   const instance = $derived(app.instances.find((item) => item.id === app.selectedInstanceId) ?? app.instances[0]);
   const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
 
   function launch() {
     if (!instance) { app.page = 'instances'; return; }
-    if (!app.installedInstanceIds.includes(instance.id)) { void installMinecraftInstance(instance.id); return; }
     if (!app.account) { app.page = 'account'; return; }
     void launchMinecraftInstance(instance.id);
   }
@@ -47,8 +46,8 @@
         </div>
         <div class="actions">
           <button type="button" class="launch" disabled={!!instance && (app.installingInstanceId === instance.id || app.launchingInstanceId === instance.id)} onclick={launch}>
-            <FluentIcon name={instance && app.installedInstanceIds.includes(instance.id) ? 'play' : 'download'} size={15}/>
-            {app.launchingInstanceId === instance?.id ? 'STARTING…' : app.installingInstanceId === instance?.id ? 'INSTALLING…' : !instance ? 'CHOOSE INSTANCE' : app.installedInstanceIds.includes(instance.id) ? 'LAUNCH GAME' : 'INSTALL GAME'}
+            <FluentIcon name="play" size={15}/>
+            {app.launchingInstanceId === instance?.id ? 'PREPARING…' : app.installingInstanceId === instance?.id ? 'INSTALLING…' : !instance ? 'CHOOSE INSTANCE' : 'LAUNCH GAME'}
             {#if instance}<span class="launch-version">{instance.mc_version}</span>{/if}
           </button>
           <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> CHOOSE INSTANCE</button>
@@ -60,7 +59,7 @@
             {#each app.instances as item (item.id)}<option value={item.id}>{item.name} · {item.mc_version}</option>{/each}
           </select>
         </div>
-        <small class="launch-note">{!instance ? 'Choose an instance to continue.' : app.installingInstanceId === instance.id ? 'Installing Minecraft files…' : app.launchingInstanceId === instance.id ? 'Starting Minecraft…' : !app.account ? 'Add an account to launch after installation.' : app.installedInstanceIds.includes(instance.id) ? 'Ready to play.' : 'The first launch will install the game files.'}</small>
+        <small class="launch-note">{!instance ? 'Choose an instance to continue.' : app.installingInstanceId === instance.id ? 'Installing Minecraft files…' : app.launchingInstanceId === instance.id ? 'Installing missing files and preparing Minecraft…' : !app.account ? 'Add an account to launch Minecraft.' : 'Launch will install missing files automatically.'}</small>
       </div>
     </section>
 

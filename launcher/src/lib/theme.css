@@ -20,7 +20,8 @@
   --space-5: 32px;
   --space-6: 48px;
 
-  --font: 'Segoe UI', Arial, system-ui, sans-serif;
+  @font-face { font-family: 'Manrope'; src: url('../../../website/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-style: normal; font-weight: 200 800; font-display: swap; }
+  --font: 'Manrope', Arial, system-ui, sans-serif;
   --text-sm: 0.8125rem;
   --text-base: 0.9375rem;
   --text-lg: 1.25rem;

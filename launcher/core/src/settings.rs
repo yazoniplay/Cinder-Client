@@ -70,7 +70,7 @@ pub fn save_settings(path: &Path, settings: &LauncherSettings) -> Result<(), Set
 #[cfg(test)]
 mod tests {
     use super::{load_settings, save_settings, LauncherSettings, SettingsError};
-    use std::{fs, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
+    use std::{fs, time::{SystemTime, UNIX_EPOCH}};
 
     #[test]
     fn settings_round_trip_and_default() {

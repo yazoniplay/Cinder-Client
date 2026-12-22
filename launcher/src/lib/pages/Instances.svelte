@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Trash from '@lucide/svelte/icons/trash-2';
+  import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
   import { app, createInstance, deleteInstance } from '../state.svelte';
 
@@ -34,7 +34,7 @@
           </span>
         {:else}
           <button type="button" class="pill" aria-label="Delete {instance.name}" onclick={() => (confirming = instance.id)}>
-            <Trash size={15} />
+            <FluentIcon name="trash" size={16} />
           </button>
         {/if}
       </li>

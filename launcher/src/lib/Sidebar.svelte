@@ -60,12 +60,15 @@
 
 <style>
   .rail { width: 76px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 0; background: rgb(12 11 12 / 0.72); }
-  .logo { height: 40px; display: grid; place-items: center; transition: transform 350ms var(--motion-spring); }\n  :global(:root[data-low-end='false']) .logo { animation: cinder-float 5s ease-in-out infinite; }\n  .logo:hover { transform: rotate(-9deg) scale(1.12); }
+  .logo { height: 40px; display: grid; place-items: center; transition: transform 350ms var(--motion-spring); }
+  :global(:root[data-low-end='false']) .logo { animation: cinder-float 5s ease-in-out infinite; }
+  .logo:hover { transform: rotate(-9deg) scale(1.12); }
   .middle { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   nav { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 999px; background: var(--pill); }
   .round { transition: color 180ms ease, background 180ms ease, transform 240ms var(--motion-spring), box-shadow 240ms ease; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #8d8784; cursor: pointer; }
   .solo { background: var(--pill); }
-  .round:hover { color: var(--text); transform: scale(1.12); background: rgb(255 255 255 / .06); }\n  .round:active { transform: scale(.9); }
+  .round:hover { color: var(--text); transform: scale(1.12); background: rgb(255 255 255 / .06); }
+  .round:active { transform: scale(.9); }
   .round.active { color: var(--ember); background: rgb(255 106 31 / .1); box-shadow: inset 0 0 0 1px rgb(255 106 31 / .12); }
   .foot { min-height: 40px; }
 </style>

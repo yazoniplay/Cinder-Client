@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, setMotion, saveLauncherSettings } from '../state.svelte';
+  import { app, setMotion, setCompactMode, setShowBackground, saveLauncherSettings } from '../state.svelte';
   import { fly } from 'svelte/transition';
 
   function save(event: SubmitEvent) {
@@ -26,8 +26,16 @@
     <input class="java-path" value={app.settings.java_path ?? ''} placeholder="Automatic Java runtime" spellcheck="false" oninput={(event) => app.settings.java_path = event.currentTarget.value || null} />
   </section>
   <section class="setting-row">
-    <div><strong>Animations</strong><small>Turn off interface animations.</small></div>
+    <div><strong>Interface animations</strong><small>Enable page transitions and motion effects. Disabled by default for low-end PCs.</small></div>
     <input class="toggle" type="checkbox" checked={app.motion} onchange={(event) => setMotion(event.currentTarget.checked)} />
+  </section>
+  <section class="setting-row">
+    <div><strong>Compact layout</strong><small>Reduce spacing in the instance library and launcher panels.</small></div>
+    <input class="toggle" type="checkbox" checked={app.compactMode} onchange={(event) => setCompactMode(event.currentTarget.checked)} />
+  </section>
+  <section class="setting-row">
+    <div><strong>Background artwork</strong><small>Turn off the launcher background image to reduce visual effects.</small></div>
+    <input class="toggle" type="checkbox" checked={app.showBackground} onchange={(event) => setShowBackground(event.currentTarget.checked)} />
   </section>
   <div class="footer"><span>Settings are stored locally on this PC.</span><button class="pill primary" type="submit">SAVE SETTINGS</button></div>
 </form>

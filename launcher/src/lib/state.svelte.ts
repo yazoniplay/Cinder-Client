@@ -208,6 +208,7 @@ export function launchMinecraftInstance(instanceId: string) {
     app.lastLaunchPid = null;
     try {
       app.lastLaunchPid = await invoke<number>('launch_instance', { instanceId, username: app.account.name });
+      app.installedInstanceIds = [...new Set([...app.installedInstanceIds, instanceId])];
       app.launchMessage = `Minecraft started (process ${app.lastLaunchPid}).`;
     } finally {
       app.launchingInstanceId = '';

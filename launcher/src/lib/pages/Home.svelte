@@ -135,7 +135,13 @@
   .skin-stage canvas {
     position: relative; z-index: 2; width: min(100%, 390px); height: min(100%, 440px);
     object-fit: contain; filter: drop-shadow(0 18px 26px rgb(0 0 0 / .34));
-    animation: cinder-character-arrive 1.1s 180ms var(--motion-spring) both;
+    translate: 0 0;
+    animation: cinder-character-arrive 1.1s 180ms var(--motion-spring) both, cinder-character-float 5.6s 1.4s ease-in-out infinite; 
+    transition: filter 450ms ease;
+  }
+  .skin-stage:hover canvas { filter: drop-shadow(0 22px 34px rgb(255 100 30 / .2)); }
+  .skin-stage:active { cursor: grabbing; }
+  @keyframes cinder-character-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
   }
   .player-tag {
     position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
@@ -176,6 +182,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .skin-stage::before, .skin-stage::after, .player-tag, .skin-shadow { animation: none; }
-    .skin-stage canvas { animation: none; }
+    .skin-stage canvas { animation: none; translate: 0 0; }
   }
 </style>

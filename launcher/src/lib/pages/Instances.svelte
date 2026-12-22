@@ -67,7 +67,7 @@
     <span class="section-kicker">INSTALLED SETUPS</span>
     <h3>Your instances <span>{app.instances.length}</span></h3>
   </div>
-  <span class="sort-label"><FluentIcon name="layers" size={14} /> LOCAL LIBRARY</span>
+  <span class="sort-label"><FluentIcon name="list" size={14} /> LOCAL LIBRARY</span>
 </div>
 
 {#if app.instances.length === 0}
@@ -103,7 +103,7 @@
         </div>
 
         <div class="instance-actions">
-          <span class="ready-label"><span class="ready-dot"></span> READY</span>
+          <span class="ready-label"><span class="ready-dot"></span> LOCAL</span>
           {#if confirming === instance.id}
             <div class="confirm">
               <button type="button" class="pill danger" onclick={() => { deleteInstance(instance.id); confirming = ''; }}>DELETE</button>

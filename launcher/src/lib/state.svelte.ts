@@ -9,6 +9,7 @@ export interface Instance {
 }
 
 export interface ModEntry { file_name: string; enabled: boolean; }
+export interface ModrinthHit { project_id: string; slug: string; title: string; description: string; downloads: number; icon_url?: string | null; }
 
 export interface Account {
   name: string;
@@ -44,7 +45,8 @@ export const app = $state({
   motion: false,
   error: '',
   selectedInstanceId: read('cinder.selectedInstance') ?? '',
-  mods: [] as ModEntry[]
+  mods: [] as ModEntry[],
+  modSearchResults: [] as ModrinthHit[]
 });
 
 export const desktop = isTauri();
@@ -139,5 +141,25 @@ export function removeInstanceMod(instanceId: string, fileName: string) {
   return run(async () => {
     await invoke('remove_instance_mod', { instanceId, fileName });
     app.mods = app.mods.filter((mod) => mod.file_name !== fileName);
+  });
+}
+
+export function searchInstanceMods(query: string, minecraftVersion: string) {
+  return run(async () => {
+    app.modSearchResults = await invoke<ModrinthHit[]>('search_modrinth_mods', {
+      query,
+      minecraftVersion
+    });
+  });
+}
+
+export function installModrinthMod(instanceId: string, projectId: string, minecraftVersion: string) {
+  return run(async () => {
+    await invoke<string>('install_modrinth_mod', {
+      instanceId,
+      projectId,
+      minecraftVersion
+    });
+    app.mods = await invoke<ModEntry[]>('list_instance_mods', { instanceId });
   });
 }

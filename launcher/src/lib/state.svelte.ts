@@ -21,6 +21,8 @@ export type Page = 'account' | 'home' | 'instances' | 'instance' | 'settings';
 
 const ACCOUNT_KEY = 'cinder.offlineAccount';
 const MOTION_KEY = 'cinder.motion.v2';
+const COMPACT_KEY = 'cinder.compactMode';
+const BACKGROUND_KEY = 'cinder.showBackground';
 
 function read(key: string): string | null {
   try {
@@ -44,6 +46,8 @@ export const app = $state({
   account: null as Account | null,
   instances: [] as Instance[],
   motion: false,
+  compactMode: read(COMPACT_KEY) === 'on',
+  showBackground: read(BACKGROUND_KEY) !== 'off',
   error: '',
   selectedInstanceId: read('cinder.selectedInstance') ?? '',
   mods: [] as ModEntry[],
@@ -71,6 +75,8 @@ async function run(action: () => Promise<void>) {
 
 export async function start() {
   setMotion(read(MOTION_KEY) === 'on');
+  setCompactMode(app.compactMode);
+  setShowBackground(app.showBackground);
   const name = read(ACCOUNT_KEY);
   if (desktop) {
     await run(async () => {
@@ -86,6 +92,18 @@ export function setMotion(on: boolean) {
   app.motion = on;
   write(MOTION_KEY, on ? 'on' : 'off');
   document.documentElement.dataset.lowEnd = String(!on);
+}
+
+export function setCompactMode(on: boolean) {
+  app.compactMode = on;
+  write(COMPACT_KEY, on ? 'on' : 'off');
+  document.documentElement.dataset.compact = String(on);
+}
+
+export function setShowBackground(on: boolean) {
+  app.showBackground = on;
+  write(BACKGROUND_KEY, on ? 'on' : 'off');
+  document.documentElement.dataset.background = String(on);
 }
 
 export function signIn(name: string) {

@@ -63,7 +63,6 @@ pub fn list_mods(root: &Path, instance_id: &str) -> Result<Vec<ModEntry>, ModErr
     let mut entries = Vec::new();
     for entry in fs::read_dir(&dir)? {
         let entry = entry?;
-        let path = entry.path();
         let kind = entry.file_type()?;
         if kind.is_symlink() {
             return Err(ModError::SymbolicLink);

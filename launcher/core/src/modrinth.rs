@@ -43,7 +43,7 @@ pub struct ModrinthHit {
 struct SearchResponse { hits: Vec<ModrinthHit> }
 
 #[derive(Deserialize)]
-struct VersionResponse { files: Vec<VersionFile> }
+struct VersionResponse { id: String, files: Vec<VersionFile> }
 
 #[derive(Deserialize)]
 struct VersionFile {
@@ -93,7 +93,7 @@ pub async fn install_modrinth_version(
     let mods_dir = instance_dir.join("mods");
     fs::create_dir_all(&mods_dir)?;
 
-    let url = format!("{API}/version/{version_id}");
+    let mut url = reqwest::Url::parse(&format!("{API}/project/{project_id}/version")).expect("static Modrinth URL");\n    url.query_pairs_mut()\n        .append_pair("loaders", "[\\\"fabric\\\"]")\n        .append_pair("game_versions", &format!("[\\\"{minecraft_version}\\\"]"));
     let response = reqwest::Client::builder()
         .user_agent("Cinder/0.1.0 (https://github.com/yazoniplay/Cinder-Client)")
         .build()?

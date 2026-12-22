@@ -1,5 +1,5 @@
 //! Thin wrappers that expose `cinder-core` to the web view.
-use cinder_core::{Account, Instance, InstanceStore};
+use cinder_core::{Account, Instance, InstanceStore, ModEntry};
 use tauri::{AppHandle, Manager};
 
 const MINECRAFT_VERSION: &str = "1.21.4";
@@ -39,4 +39,28 @@ pub fn delete_instance(app: AppHandle, id: String) -> Result<(), String> {
 #[tauri::command]
 pub fn offline_account(name: String) -> Result<Account, String> {
     cinder_core::offline_account(&name).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn list_instance_mods(app: AppHandle, instance_id: String) -> Result<Vec<ModEntry>, String> {
+    let store = store(&app)?;
+    cinder_core::list_mods(store.root(), &instance_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_instance_mod_enabled(
+    app: AppHandle,
+    instance_id: String,
+    file_name: String,
+    enabled: bool,
+) -> Result<(), String> {
+    let store = store(&app)?;
+    cinder_core::set_mod_enabled(store.root(), &instance_id, &file_name, enabled)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn remove_instance_mod(app: AppHandle, instance_id: String, file_name: String) -> Result<(), String> {
+    let store = store(&app)?;
+    cinder_core::remove_mod(store.root(), &instance_id, &file_name).map_err(|e| e.to_string())
 }

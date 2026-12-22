@@ -89,7 +89,6 @@ input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 @keyframes cinder-line-in { from { transform: scaleX(.35); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes cinder-soft-pulse { 0%,100% { box-shadow: 0 0 0 0 rgb(255 106 31 / 0); } 50% { box-shadow: 0 0 0 5px rgb(255 106 31 / .07); } }
 :root[data-low-end='false'] .shell main { animation: cinder-rise 650ms var(--motion-spring) both; }
-:root[data-low-end='false'] .shell::before { animation: cinder-ambient 16s ease-in-out infinite alternate; }
 :root[data-low-end='false'] .round.active svg { animation: cinder-icon-pop 420ms var(--motion-spring) both; }
 :root[data-low-end='false'] .rail nav { animation: cinder-rise 650ms 120ms var(--motion-spring) both; }
 :root[data-low-end='false'] .pill.primary:not(:disabled) { animation: cinder-soft-pulse 4.8s ease-in-out infinite; }

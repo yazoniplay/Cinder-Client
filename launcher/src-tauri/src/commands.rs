@@ -169,7 +169,8 @@ pub async fn launch_instance(
     let log_path = app.path().app_data_dir().map_err(|e| e.to_string())?.join("latest-launch.log");
     let log = std::fs::OpenOptions::new()
         .create(true)
-        .append(true)
+        .write(true)
+        .truncate(true)
         .open(&log_path)
         .map_err(|e| format!("Could not create Minecraft launch log: {e}"))?;
     let error_log = log.try_clone().map_err(|e| e.to_string())?;
@@ -181,9 +182,9 @@ pub async fn launch_instance(
     std::thread::sleep(std::time::Duration::from_millis(1200));
     if let Some(status) = child.try_wait().map_err(|e| format!("Could not check Minecraft startup: {e}"))? {
         let details = std::fs::read_to_string(&log_path).unwrap_or_default();
-        let tail = details.lines().rev().take(18).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\\n");
+        let tail = details.lines().rev().take(18).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n");
         return Err(format!(
-            "Minecraft exited during startup ({status}). Launch log: {}\\n{}",
+            "Minecraft exited during startup ({status}). Launch log: {}\n{}",
             log_path.display(),
             if tail.is_empty() { "No Java output was captured.".to_owned() } else { tail }
         ));

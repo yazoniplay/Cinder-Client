@@ -23,6 +23,8 @@ pub enum InstallError {
     HttpStatus(u16),
     #[error("invalid version metadata: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("Mojang manifest failed: {0}")]
+    Manifest(#[from] crate::manifest::Error),
     #[error("download failed: {0}")]
     Download(#[from] crate::download::Error),
     #[error("invalid or incomplete Minecraft metadata: {0}")]
@@ -67,8 +69,7 @@ pub async fn install_instance<F>(
 where
     F: Fn(Progress) + Send + Sync,
 {
-    let manifest = fetch_manifest(MOJANG_MANIFEST_URL).await
-        .map_err(|error| InstallError::InvalidMetadata(Box::leak(error.to_string().into_boxed_str())))?;
+    let manifest = fetch_manifest(MOJANG_MANIFEST_URL).await?;
     let version_ref = manifest.find(&instance.mc_version)
         .ok_or_else(|| InstallError::VersionNotFound(instance.mc_version.clone()))?;
     let client = Client::new();
@@ -76,12 +77,9 @@ where
     if !response.status().is_success() {
         return Err(InstallError::HttpStatus(response.status().as_u16()));
     }
-    let metadata: MojangVersion = response.json().await?;
-    let mut version: VersionJson = {
-        let response = client.get(&version_ref.url).send().await?;
-        if !response.status().is_success() { return Err(InstallError::HttpStatus(response.status().as_u16())); }
-        serde_json::from_slice(&response.bytes().await?)?
-    };
+    let metadata_bytes = response.bytes().await?;
+    let metadata: MojangVersion = serde_json::from_slice(&metadata_bytes)?;
+    let mut version: VersionJson = serde_json::from_slice(&metadata_bytes)?;
 
     if let Loader::Fabric { version: loader_version } = &instance.loader {
         let profile = fabric::fetch_fabric_profile(&instance.mc_version, loader_version).await?;

@@ -4,7 +4,7 @@
   import { app, desktop, launchMinecraftInstance, selectInstance } from '../state.svelte';
 
   const instance = $derived(app.instances.find((item) => item.id === app.selectedInstanceId) ?? app.instances[0]);
-  const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
+  const playerInitial = $derived((app.account?.name ?? 'G').slice(0, 1).toUpperCase());
 
   function launch() {
     if (!instance) { app.page = 'instances'; return; }
@@ -65,8 +65,8 @@
 
     <aside class="profile">
       <div class="profile-head"><span>PLAYER PROFILE</span><span class="profile-status"><i></i> LOCAL</span></div>
-      <div class="skin-wrap">
-        <img src={skinUrl} alt="Minecraft player skin" />
+      <div class="skin-wrap" aria-label="Player avatar">
+        <div class="player-avatar">{playerInitial}</div>
       </div>
       <strong class="player-name">{app.account?.name ?? 'Guest'}</strong>
       <span class="player-sub">{app.account ? 'Offline account' : 'Not signed in'}</span>
@@ -93,6 +93,29 @@
         <FluentIcon name="plus" size={18}/><span><strong>Create an instance</strong><small>Set up a Minecraft version to get started.</small></span>
       </button>
     {/if}
+  </section>
+
+  <section class="overview">
+    <div class="overview-head">
+      <div><p class="section-kicker">AT A GLANCE</p><h2>Your setup</h2></div>
+      <span class="overview-caption">CINDER LIBRARY</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-icon"><FluentIcon name="box" size={17}/></span><div><strong>{app.instances.length}</strong><small>Total instances</small></div></div>
+      <div class="stat"><span class="stat-icon"><FluentIcon name="check-circle" size={17}/></span><div><strong>{app.installedInstanceIds.length}</strong><small>Installed</small></div></div>
+      <div class="stat"><span class="stat-icon"><FluentIcon name="puzzle" size={17}/></span><div><strong>{app.instances.filter((item) => item.loader?.type === 'fabric').length}</strong><small>Fabric setups</small></div></div>
+      <div class="stat"><span class="stat-icon"><FluentIcon name="user" size={17}/></span><div><strong>{app.account ? '1' : '0'}</strong><small>Player accounts</small></div></div>
+    </div>
+  </section>
+
+  <section class="quick-actions">
+    <div class="overview-head"><div><p class="section-kicker">SHORTCUTS</p><h2>Quick actions</h2></div></div>
+    <div class="shortcut-grid">
+      <button class="shortcut" type="button" onclick={() => (app.page = 'instances')}><span class="shortcut-icon"><FluentIcon name="grid" size={19}/></span><span><strong>Manage instances</strong><small>Create, edit and organize setups</small></span><FluentIcon name="chevron" size={15}/></button>
+      <button class="shortcut" type="button" onclick={() => { if (instance) { app.selectedInstanceId = instance.id; app.page = 'instance'; } else { app.page = 'instances'; } }}><span class="shortcut-icon"><FluentIcon name="puzzle" size={19}/></span><span><strong>Manage mods</strong><small>{instance ? 'Open the active instance mod manager' : 'Create an instance to add mods'}</small></span><FluentIcon name="chevron" size={15}/></button>
+      <button class="shortcut" type="button" onclick={() => (app.page = 'account')}><span class="shortcut-icon"><FluentIcon name="user" size={19}/></span><span><strong>Player profile</strong><small>Account, skin and appearance</small></span><FluentIcon name="chevron" size={15}/></button>
+      <button class="shortcut" type="button" onclick={() => (app.page = 'settings')}><span class="shortcut-icon"><FluentIcon name="settings" size={19}/></span><span><strong>Launcher settings</strong><small>Memory, Java and preferences</small></span><FluentIcon name="chevron" size={15}/></button>
+    </div>
   </section>
 </section>
 
@@ -133,14 +156,33 @@
   .profile-status { display:flex; align-items:center; gap:4px; color:#c7a18e; font-size:7px; }
   .profile-status i { width:5px; height:5px; border-radius:50%; background:var(--ember); }
   .skin-wrap { height:116px; width:100%; display:flex; justify-content:center; align-items:center; margin-top:5px; overflow:hidden; }
-  .skin-wrap img { display:block; height:112px; max-width:100%; object-fit:contain; image-rendering:pixelated; }
+  .player-avatar{width:78px;height:78px;display:grid;place-items:center;border:1px solid rgb(255 106 31 / .32);border-radius:50%;background:radial-gradient(circle at 35% 25%,#493024,#211b19 72%);color:#f2a178;font-size:30px;font-weight:800;letter-spacing:-.06em;}
   .player-name { color:#fff; font-size:13px; margin-top:0; }
   .player-sub { color:#9b928c; font-size:8px; margin-top:3px; }
   .profile-button { width:100%; height:27px; display:flex; justify-content:center; align-items:center; gap:7px; margin-top:10px; border:1px solid rgb(255 106 31 / .28); border-radius:6px; background:rgb(255 106 31 / .12); color:#e9a17c; font-size:8px; font-weight:900; letter-spacing:.06em; cursor:pointer; }
   .profile-foot { width:100%; margin-top:auto; padding-top:9px; display:flex; flex-direction:column; gap:4px; border-top:1px solid rgb(255 255 255 / .07); }
   .profile-foot span { color:#77716e; font-size:7px; font-weight:800; letter-spacing:.1em; }
   .profile-foot b { color:#cfc7c2; font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .recent{display:flex;flex-direction:column;gap:12px}
+
+  .overview,.quick-actions{display:flex;flex-direction:column;gap:12px}
+  .overview-head{display:flex;align-items:flex-end;justify-content:space-between}
+  .section-kicker{margin:0 0 4px;color:var(--ember);font-size:8px;font-weight:900;letter-spacing:.15em}
+  .overview-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.025em}
+  .overview-caption{color:var(--text-dim);font-size:8px;font-weight:800;letter-spacing:.1em}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .stat{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:#191a1d}
+  .stat-icon,.shortcut-icon{width:35px;height:35px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgb(255 106 31 / .1);color:var(--ember)}
+  .stat>div{display:flex;min-width:0;flex-direction:column;gap:3px}
+  .stat strong{font-size:17px;line-height:1.1;font-weight:750}
+  .stat small{color:var(--text-dim);font-size:9px;white-space:nowrap}
+  .shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .shortcut{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#191a1d;color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .shortcut:hover{border-color:rgb(255 106 31 / .35);background:#202226}
+  .shortcut>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+  .shortcut strong{font-size:10px}
+  .shortcut small{overflow:hidden;color:var(--text-dim);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+  .shortcut>:global(svg:last-child){color:var(--text-dim)}
+\n  .recent{display:flex;flex-direction:column;gap:12px}
   .recent-head{display:flex;align-items:center;justify-content:space-between}
   .recent-head h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
   .recent-head button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--text-dim);font-size:11px;cursor:pointer}
@@ -155,7 +197,7 @@
   .recent-card>:global(svg:last-child){color:var(--text-dim)}
   .recent-empty{width:100%;min-height:62px;color:var(--ember)}
   .recent-empty span{display:flex;flex-direction:column;gap:3px;color:var(--text)}
-  @media(max-width:850px) { .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
-  @media(max-width:650px) { .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .recent-grid { grid-template-columns:1fr; } }
+  @media(max-width:850px) { .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
+  @media(max-width:650px) { .shortcut-grid{grid-template-columns:1fr} .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .recent-grid { grid-template-columns:1fr; } }
   @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>

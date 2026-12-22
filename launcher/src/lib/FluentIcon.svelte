@@ -1,0 +1,42 @@
+<script lang="ts">
+  let { name, size = 18 }: { name: string; size?: number } = $props();
+</script>
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {#if name === 'home'}
+    <path d="m3.75 10.5 8.25-7 8.25 7M5.75 9.25v10a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-10M9.25 20.25v-6.5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v6.5"/>
+  {:else if name === 'grid'}
+    <rect x="3.75" y="3.75" width="7" height="7" rx="1.6"/><rect x="13.25" y="3.75" width="7" height="7" rx="1.6"/><rect x="3.75" y="13.25" width="7" height="7" rx="1.6"/><rect x="13.25" y="13.25" width="7" height="7" rx="1.6"/>
+  {:else if name === 'settings'}
+    <circle cx="12" cy="12" r="3.5"/><path d="m19.2 13.5 1.05.8-1.6 2.8-1.25-.48a7.7 7.7 0 0 1-1.55.9l-.2 1.35h-3.3l-.2-1.35a7.7 7.7 0 0 1-1.55-.9l-1.25.48-1.6-2.8 1.05-.8a7.1 7.1 0 0 1 0-1.8l-1.05-.8 1.6-2.8 1.25.48a7.7 7.7 0 0 1 1.55-.9l.2-1.35h3.3l.2 1.35a7.7 7.7 0 0 1 1.55.9l1.25-.48 1.6 2.8-1.05.8a7.1 7.1 0 0 1 0 1.8Z"/>
+  {:else if name === 'person'}
+    <circle cx="12" cy="8" r="3.25"/><path d="M5 20c.45-3.25 3.15-5.25 7-5.25s6.55 2 7 5.25"/>
+  {:else if name === 'signout'}
+    <path d="M10 4.25H6.5a1.75 1.75 0 0 0-1.75 1.75v12A1.75 1.75 0 0 0 6.5 19.75H10M14.25 8.25 18 12l-3.75 3.75M18 12H9"/>
+  {:else if name === 'play'}
+    <path d="M7.5 5.75a1 1 0 0 1 1.5-.86l9.1 5.25a2.15 2.15 0 0 1 0 3.72L9 19.11a1 1 0 0 1-1.5-.86V5.75Z" fill="currentColor" stroke="none"/>
+  {:else if name === 'sliders'}
+    <path d="M4 6.5h6m4 0h6M4 12h2m4 0h10M4 17.5h8m4 0h4"/><circle cx="12" cy="6.5" r="2" fill="var(--bg)"/><circle cx="8" cy="12" r="2" fill="var(--bg)"/><circle cx="14" cy="17.5" r="2" fill="var(--bg)"/>
+  {:else if name === 'list'}
+    <path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.25 6h.01M4.25 12h.01M4.25 18h.01" stroke-width="2.8"/>
+  {:else if name === 'trash'}
+    <path d="M4.5 7h15M9 7V4.75h6V7m-8.5 0 .8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 10.5v6.5m4-6.5v6.5"/>
+  {:else if name === 'folder'}
+    <path d="M3.75 7a1.75 1.75 0 0 1 1.75-1.75h4l2 2h7A1.75 1.75 0 0 1 20.25 9v8a2 2 0 0 1-2 2H5.75a2 2 0 0 1-2-2V7Z"/>
+  {:else if name === 'download'}
+    <path d="M12 3.75v11m-4-4 4 4 4-4M4.75 17v2A1.25 1.25 0 0 0 6 20.25h12A1.25 1.25 0 0 0 19.25 19v-2"/>
+  {:else if name === 'puzzle'}
+    <path d="M9 4.5a2 2 0 1 1 4 0v1.25h3.25A1.75 1.75 0 0 1 18 7.5v3.25h1.25a2 2 0 1 1 0 4H18V18a1.75 1.75 0 0 1-1.75 1.75H13v-1.25a2 2 0 1 0-4 0v1.25H6A1.75 1.75 0 0 1 4.25 18v-3.25H3a2 2 0 1 1 0-4h1.25V7.5A1.75 1.75 0 0 1 6 5.75h3V4.5Z"/>
+  {:else if name === 'server'}
+    <rect x="4" y="4.25" width="16" height="6" rx="1.5"/><rect x="4" y="13.75" width="16" height="6" rx="1.5"/><path d="M7.5 7.25h.01M7.5 16.75h.01M11 7.25h5M11 16.75h5" stroke-width="2"/>
+  {:else if name === 'globe'}
+    <circle cx="12" cy="12" r="8.25"/><path d="M3.9 12h16.2M12 3.75c2.1 2.2 3.1 4.95 3.1 8.25s-1 6.05-3.1 8.25c-2.1-2.2-3.1-4.95-3.1-8.25s1-6.05 3.1-8.25Z"/>
+  {:else if name === 'plus'}
+    <path d="M12 5v14M5 12h14"/>
+  {:else if name === 'search'}
+    <circle cx="10.75" cy="10.75" r="6.25"/><path d="m15.5 15.5 4.25 4.25"/>
+  {:else if name === 'close'}
+    <path d="m6 6 12 12M18 6 6 18"/>
+  {:else if name === 'chevron'}
+    <path d="m9 5 7 7-7 7"/>
+  {/if}
+</svg>

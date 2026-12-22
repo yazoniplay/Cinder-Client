@@ -220,7 +220,7 @@ button { font: inherit; }
 .launcher-points small { color: #8491a1; font-size: 8px; }
 .launcher-disclaimer { margin: 14px 0 0; color: #687688; font: 7px/1.8 var(--mono); }
 .launcher-art { position: relative; min-height: 440px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 11px; background: #17202c; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
-.launcher-art-image { position: absolute; inset: 0; background: url("https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg") center/cover; }
+.launcher-art-image { position: absolute; inset: 0; background: url("assets/background.jpg") center/cover; }
 .launcher-art-shade { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(9,14,21,.87),rgba(9,14,21,.56)),linear-gradient(0deg,rgba(8,12,18,.62),transparent 80%); }
 .launcher-art-top { position: absolute; top: 19px; left: 21px; right: 21px; display: flex; justify-content: space-between; color: #c0cad6; font: 7px var(--mono); letter-spacing: .13em; }
 .launcher-feature-panel {
@@ -241,7 +241,7 @@ button { font: inherit; }
 .launcher-art-index { position: absolute; right: 19px; bottom: 18px; color: rgba(232,239,246,.58); font: 6px var(--mono); letter-spacing: .13em; }
 
 .performance-section { position: relative; isolation: isolate; overflow: hidden; padding: 130px 0; }
-.performance-bg { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,rgba(7,10,16,.95),rgba(7,10,16,.83) 54%,rgba(7,10,16,.74)),url("https://media2.9minecraft.net/wall/misty-jungle-river-at-sunset-2/misty-jungle-river-at-sunset-2-3840x2160.jpg") center 55%/cover; filter: saturate(.72); }
+.performance-bg { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,rgba(7,10,16,.95),rgba(7,10,16,.83) 54%,rgba(7,10,16,.74)),url("assets/background.jpg") center 55%/cover; filter: saturate(.72); }
 .performance-inner h2 { font-size: clamp(48px, 6.5vw, 82px); }
 .performance-inner h2 em { color: var(--ember-soft); }
 .performance-inner > p:not(.section-kicker) { max-width: 540px; margin: 24px 0 0; color: #a5b0bd; font-size: 11px; line-height: 2; }
@@ -269,7 +269,7 @@ button { font: inherit; }
 .development-foot { display: flex; justify-content: space-between; padding-top: 17px; color: #667486; font: 7px var(--mono); letter-spacing: .12em; }
 
 .closing-section { position: relative; isolation: isolate; overflow: hidden; width: min(1240px, calc(100% - 64px)); min-height: 380px; margin: 0 auto 24px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: #151d28; }
-.closing-image { position: absolute; z-index: -2; inset: 0; background: url("https://media2.9minecraft.net/wall/golden-sunbeams-through-tall-spruce-trees/golden-sunbeams-through-tall-spruce-trees-3840x2160.jpg") center 57%/cover; }
+.closing-image { position: absolute; z-index: -2; inset: 0; background: url("assets/background.jpg") center 57%/cover; }
 .closing-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,rgba(7,10,16,.92),rgba(7,10,16,.66) 58%,rgba(7,10,16,.35)); }
 .closing-content { width: min(1050px, calc(100% - 70px)); margin: 0 auto; padding: 70px 0; }
 .closing-content .section-kicker { color: #b3bfcd; }

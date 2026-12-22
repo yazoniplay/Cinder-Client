@@ -81,3 +81,17 @@ pub async fn install_modrinth_mod(
     cinder_core::install_modrinth_project(store.root(), &instance_id, &project_id, &minecraft_version)
         .await.map_err(|e| e.to_string())
 }
+
+fn settings_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("settings.json"))
+}
+
+#[tauri::command]
+pub fn get_launcher_settings(app: AppHandle) -> Result<cinder_core::LauncherSettings, String> {
+    cinder_core::load_settings(&settings_path(&app)?).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn save_launcher_settings(app: AppHandle, settings: cinder_core::LauncherSettings) -> Result<(), String> {
+    cinder_core::save_settings(&settings_path(&app)?, &settings).map_err(|e| e.to_string())
+}

@@ -1,5 +1,5 @@
 //! End-to-end installation of a Mojang Java Edition instance.
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}};
+use std::{fs, io::Cursor, path::{Component, Path}};
 use reqwest::Client;
 use serde::Deserialize;
 use thiserror::Error;
@@ -86,7 +86,18 @@ where
         version = fabric::merge(version, profile);
     }
 
-    let game_dir = &instance.dir;
+    let canonical_root = fs::canonicalize(instances_root)?;
+    let instance_metadata = fs::symlink_metadata(&instance.dir)?;
+    if instance_metadata.file_type().is_symlink() || !instance_metadata.is_dir() {
+        return Err(InstallError::UnsafePath(instance.dir.display().to_string()));
+    }
+    let canonical_instance = fs::canonicalize(&instance.dir)?;
+    if canonical_instance.parent() != Some(canonical_root.as_path())
+        || canonical_instance.file_name().and_then(|name| name.to_str()) != Some(instance.id.as_str())
+    {
+        return Err(InstallError::UnsafePath(instance.dir.display().to_string()));
+    }
+    let game_dir = canonical_instance.as_path();
     let libraries_dir = instances_root.join("shared").join("libraries");
     let assets_dir = instances_root.join("shared").join("assets");
     let natives_dir = game_dir.join("natives");
@@ -176,4 +187,20 @@ fn extract_natives(jar: &Path, destination: &Path) -> Result<(), InstallError> {
         std::io::copy(&mut entry, &mut file)?;
     }
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::validate_relative_path;
+    #[test]
+    fn rejects_paths_that_escape_the_library_directory() {
+        for path in ["../outside.jar", "/absolute.jar", "C:/outside.jar", "folder/../../outside.jar"] {
+            assert!(validate_relative_path(path).is_err());
+        }
+    }
+    #[test]
+    fn accepts_normal_maven_paths() {
+        assert!(validate_relative_path("org/example/library/1.0/library-1.0.jar").is_ok());
+    }
 }

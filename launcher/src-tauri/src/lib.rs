@@ -10,6 +10,9 @@ pub fn run() {
             commands::rename_instance,
             commands::duplicate_instance,
             commands::delete_instance,
+            commands::list_instance_mods,
+            commands::set_instance_mod_enabled,
+            commands::remove_instance_mod,
             commands::offline_account
         ])
         .run(tauri::generate_context!())

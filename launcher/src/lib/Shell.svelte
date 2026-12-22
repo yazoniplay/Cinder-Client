@@ -48,11 +48,13 @@
   header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }
   .window { position: absolute; top: 8px; right: 10px; display: flex; gap: 2px; }
   .window button { transition: transform 180ms var(--motion-spring), background 180ms ease, color 180ms ease; width: 32px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #8d8784; cursor: pointer; }
-  .window button:hover { background: var(--pill); color: var(--text); transform: translateY(-1px) scale(1.08); }\n  .window button:active { transform: scale(.9); }
+  .window button:hover { background: var(--pill); color: var(--text); transform: translateY(-1px) scale(1.08); }
+  .window button:active { transform: scale(.9); }
   .account { transition: transform 250ms var(--motion-spring); display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; cursor: pointer; }
   .who { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
   .who strong { font-size: 13px; font-weight: 700; }
   .who small { font-size: 12px; color: var(--text-dim); }
   .avatar { transition: transform 280ms var(--motion-spring), box-shadow 280ms ease; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--ember); color: #21130d; font-weight: 700; }
-  .account:hover .avatar { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }\n  .content { flex: 1; min-height: 0; overflow: auto; padding: 0 80px 24px; display: flex; flex-direction: column; }
+  .account:hover .avatar { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
+  .content { flex: 1; min-height: 0; overflow: auto; padding: 0 80px 24px; display: flex; flex-direction: column; }
 </style>

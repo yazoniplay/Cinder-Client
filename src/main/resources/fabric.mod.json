@@ -3,7 +3,7 @@
 	"id": "cinder",
 	"version": "${version}",
 	"name": "Cinder Client",
-	"description": "A lightweight client with an in-game menu, HUD modules, zoom and fullbright.",
+	"description": "A lightweight client for Minecraft, in early development.",
 	"authors": ["yazoniplay"],
 	"contact": {
 		"sources": "https://github.com/yazoniplay/Cinder-Client"

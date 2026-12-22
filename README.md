@@ -1,6 +1,6 @@
 # Cinder Client
 
-A lightweight Fabric client mod for Minecraft Java Edition 1.21.4: in-game menu, HUD modules, zoom and fullbright, built to stay smooth on old hardware.
+A lightweight Fabric client mod for Minecraft Java Edition 1.21.4, in early development. Planned: in-game menu, HUD modules, zoom and fullbright.
 
 ## Build
 

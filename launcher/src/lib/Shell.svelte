@@ -39,7 +39,7 @@
 </div>
 
 <style>
-  .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 78% 28%, rgb(255 94 25 / .10), transparent 38%), radial-gradient(ellipse at 18% 82%, rgb(155 63 20 / .08), transparent 42%), var(--bg); }
+  .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: var(--bg) url('/background.jpg') center / cover no-repeat; }
   .rail, main { position: relative; z-index: 1; }
   main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; background: linear-gradient(90deg, rgb(16 14 15 / 0.92), rgb(16 14 15 / 0.74) 55%, rgb(16 14 15 / 0.55)); }
   header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }

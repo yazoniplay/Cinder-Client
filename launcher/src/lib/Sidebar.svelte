@@ -15,8 +15,7 @@
       {#each entries as entry, index (entry.id)}
         <button
           type="button"
-          class="rail-button"
-          class:active={entry.id === active}
+          class={['rail-button', entry.id === active && 'active']}
           aria-current={entry.id === active ? 'page' : undefined}
           aria-label={entry.label}
           title={entry.label}

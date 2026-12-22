@@ -3,15 +3,15 @@
 @import '@fontsource/bricolage-grotesque/latin-700.css';
 
 :root {
-  --bg: #14110f;
-  --surface: #1e1a17;
-  --raised: #28231f;
-  --line: rgb(255 240 230 / 0.07);
-  --text: #efe8e1;
-  --text-dim: #a0968c;
-  --ember: #ff6a1f;
-  --pill: rgb(38 34 36 / 0.82);
-  --ember-press: #c94a0c;
+  --bg: #111116;
+  --surface: #191920;
+  --raised: #24232d;
+  --line: rgb(235 230 255 / 0.09);
+  --text: #f1eff8;
+  --text-dim: #a5a1b5;
+  --ember: #8b70f7;
+  --pill: rgb(35 32 48 / 0.88);
+  --ember-press: #674bd0;
 
   --radius: 16px;
   --space-1: 4px;
@@ -99,7 +99,7 @@ input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 :root[data-low-end='false'] .avatar { transition: transform 300ms var(--motion-spring), box-shadow 300ms ease; }
 :root[data-low-end='false'] .avatar:hover { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
 .pill:disabled { cursor: not-allowed; opacity: 0.55; }
-.pill.primary { background: var(--ember); color: #21130d; }
+.pill.primary { background: var(--ember); color: #ffffff; }
 input.pill { font-weight: 500; cursor: text; min-width: 220px; }
 h2 { margin: 8px 0 16px; font-size: var(--text-xl); }
 .error { color: #ff9d7a; font-size: 13px; }

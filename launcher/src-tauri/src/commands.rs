@@ -1,5 +1,5 @@
 //! Thin wrappers that expose `cinder-core` to the web view.
-use cinder_core::{Account, Instance, InstanceStore, ModEntry};
+use cinder_core::{Account, Instance, InstanceStore, Loader, ModEntry};
 use tauri::{AppHandle, Manager};
 
 const MINECRAFT_VERSION: &str = "1.21.4";
@@ -19,6 +19,17 @@ pub fn create_instance(app: AppHandle, name: String) -> Result<Instance, String>
     store(&app)?
         .create(&name, MINECRAFT_VERSION)
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn create_fabric_instance(app: AppHandle, name: String) -> Result<Instance, String> {
+    let loader_version = cinder_core::latest_stable_loader_version(MINECRAFT_VERSION)
+        .await.map_err(|e| e.to_string())?;
+    store(&app)?.create_with_loader(
+        &name,
+        MINECRAFT_VERSION,
+        Loader::Fabric { version: loader_version },
+    ).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -78,6 +89,12 @@ pub async fn install_modrinth_mod(
     minecraft_version: String,
 ) -> Result<String, String> {
     let store = store(&app)?;
+    let instance = store.list().map_err(|e| e.to_string())?
+        .into_iter().find(|item| item.id == instance_id)
+        .ok_or_else(|| "Instance was not found".to_owned())?;
+    if !matches!(instance.loader, Loader::Fabric { .. }) {
+        return Err("This instance uses Vanilla. Create a Fabric instance to install Fabric mods.".to_owned());
+    }
     cinder_core::install_modrinth_project(store.root(), &instance_id, &project_id, &minecraft_version)
         .await.map_err(|e| e.to_string())
 }

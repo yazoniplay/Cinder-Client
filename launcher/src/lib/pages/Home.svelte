@@ -94,12 +94,12 @@
 
 <style>
   .home { position: relative; flex: 1; min-height: 390px; display: flex; align-items: center; }
-  .hero { position: relative; z-index: 2; max-width: 390px; display: flex; flex-direction: column; align-items: flex-start; }
+  .hero { position: relative; animation: cinder-rise 620ms var(--motion-spring) both; z-index: 2; max-width: 390px; display: flex; flex-direction: column; align-items: flex-start; }
   .tag { min-height: 30px; cursor: default; color: var(--text-dim); }
   h1 { margin: 20px 0 12px; font-size: 64px; line-height: 1; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--text-dim); }
   .actions { display: flex; gap: 10px; margin-top: 32px; }
-  footer { display: flex; justify-content: space-between; margin: 0 -40px; }
+  footer { animation: cinder-rise 650ms 180ms var(--motion-spring) both; display: flex; justify-content: space-between; margin: 0 -40px; }
   .links { display: flex; gap: 8px; }
   .skin-stage {
     position: absolute; z-index: 1; top: 1%; right: 0; bottom: 0;

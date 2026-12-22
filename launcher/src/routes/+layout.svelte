@@ -15,7 +15,11 @@
     { id: 'settings', label: 'Settings', icon: 'settings' }
   ];
 
-  onMount(start);
+  onMount(() => {
+    // Surface Pro 1 / 4 GB RAM baseline: disable decorative motion globally.
+    document.documentElement.dataset.lowEnd = 'true';
+    start();
+  });
 </script>
 
 <Shell {entries}>

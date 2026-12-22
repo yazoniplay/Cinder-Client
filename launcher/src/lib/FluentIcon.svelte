@@ -48,6 +48,16 @@
     <path d="M7 17 17 7M7 7h10v10"/>
   {:else if name === 'image'}
     <rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4.5 17 5-5 3.2 3 2.3-2 4.5 4"/>
+  {:else if name === 'check-circle' || name === 'circle-check'}
+    <circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.6 2.6 5.5-5.7"/>
+  {:else if name === 'user' || name === 'user-round'}
+    <circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.5-3.5 3-5.4 7.2-5.4s6.7 1.9 7.2 5.4"/>
+  {:else if name === 'code'}
+    <path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2.5-11-3 14"/>
+  {:else if name === 'message-circle'}
+    <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.4-.8L4 20l1.5-4.1a7.5 7.5 0 1 1 14.5-4.4Z"/>
+  {:else if name === 'check'}
+    <path d="m5 12 4.5 4.5L19 7"/>
   {:else if name === 'shield'}
     <path d="M12 3.5 19 6v5.3c0 4.2-2.7 7.3-7 9.2-4.3-1.9-7-5-7-9.2V6l7-2.5Z"/><path d="m9 12 2 2 4-4"/>
   {/if}

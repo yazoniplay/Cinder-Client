@@ -18,6 +18,8 @@ pub fn run() {
             commands::list_instance_mods,
             commands::set_instance_mod_enabled,
             commands::remove_instance_mod,
+            commands::install_instance,
+            commands::launch_instance,
             commands::offline_account
         ])
         .run(tauri::generate_context!())

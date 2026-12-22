@@ -1,6 +1,5 @@
 <script lang="ts">
-  import LogOut from '@lucide/svelte/icons/log-out';
-  import User from '@lucide/svelte/icons/user-round';
+  import FluentIcon from './FluentIcon.svelte';
   import Logo from './Logo.svelte';
   import type { NavEntry } from './nav';
 
@@ -31,7 +30,7 @@
       aria-current={active === 'account' ? 'page' : undefined}
       onclick={() => onselect('account')}
     >
-      <User size={17} />
+      <FluentIcon name="person" size={18} />
     </button>
     <nav aria-label="Main navigation">
       {#each entries as entry (entry.id)}
@@ -43,7 +42,7 @@
           title={entry.label}
           onclick={() => onselect(entry.id)}
         >
-          <entry.icon size={17} />
+          <FluentIcon name={entry.icon} size={18} />
         </button>
       {/each}
     </nav>
@@ -52,7 +51,7 @@
   <div class="foot">
     {#if signedIn}
       <button type="button" class="round solo" aria-label="Sign out" title="Sign out" onclick={onsignout}>
-        <LogOut size={17} />
+        <FluentIcon name="signout" size={18} />
       </button>
     {/if}
   </div>

@@ -8,13 +8,17 @@
 
   const instance = $derived(app.instances[0]);
   let canvas: HTMLCanvasElement;
-  let viewer: any;
+  let viewer = $state.raw<any>(null);
   let loadError = $state(false);
 
   function open(url: string) {
     if (desktop) openUrl(url);
     else window.open(url, '_blank', 'noreferrer');
   }
+
+  $effect(() => {
+    if (viewer) viewer.autoRotate = app.motion;
+  });
 
   onMount(() => {
     let disposed = false;
@@ -35,7 +39,7 @@
         viewer.controls.enableRotate = true;
         viewer.controls.enableZoom = false;
         viewer.controls.enablePan = false;
-        viewer.autoRotate = true;
+        viewer.autoRotate = app.motion;
         viewer.autoRotateSpeed = 0.65;
         viewer.animation = new skinview3d.IdleAnimation();
         viewer.zoom = 0.9;

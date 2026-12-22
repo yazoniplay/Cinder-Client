@@ -38,5 +38,13 @@
     <path d="m6 6 12 12M18 6 6 18"/>
   {:else if name === 'chevron'}
     <path d="m9 5 7 7-7 7"/>
+  {:else if name === 'box'}
+    <path d="m12 3.75 8 4.5v7.5l-8 4.5-8-4.5v-7.5l8-4.5Z"/><path d="m4.25 8.25 7.75 4.5 7.75-4.5M12 12.75v7.1"/>
+  {:else if name === 'edit'}
+    <path d="m14.5 5.5 4 4M4 20l4.25-.9L19 7.4a2.1 2.1 0 0 0-3-3L5.25 15.1 4 20Z"/>
+  {:else if name === 'copy'}
+    <rect x="8" y="8" width="11.5" height="12" rx="1.7"/><path d="M15.5 8V5.8A1.8 1.8 0 0 0 13.7 4H5.8A1.8 1.8 0 0 0 4 5.8v8A1.8 1.8 0 0 0 5.8 15.6H8"/>
+  {:else if name === 'arrow-up-right'}
+    <path d="M7 17 17 7M7 7h10v10"/>
   {/if}
 </svg>

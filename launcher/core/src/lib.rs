@@ -1,4 +1,5 @@
 //! Launcher logic that does not depend on the UI: manifests, downloads, instances, accounts.
+pub mod accounts;
 pub mod assets;
 pub mod download;
 pub mod fabric;
@@ -8,6 +9,7 @@ pub mod launch;
 pub mod manifest;
 pub mod version;
 
+pub use accounts::{offline_account, Account, AccountError};
 pub use assets::{asset_items, AssetIndex, AssetObject};
 pub use download::{download_all, DownloadItem, Progress};
 pub use fabric::{fetch_fabric_profile, merge as merge_fabric_profile, Error as FabricError, FABRIC_META_BASE_URL};

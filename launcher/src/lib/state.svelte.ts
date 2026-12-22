@@ -17,7 +17,7 @@ export interface Account {
   uuid: string;
 }
 
-export type Page = 'account' | 'home' | 'instances' | 'settings';
+export type Page = 'account' | 'home' | 'instances' | 'instance' | 'settings';
 
 const ACCOUNT_KEY = 'cinder.offlineAccount';
 const MOTION_KEY = 'cinder.motion.v2';

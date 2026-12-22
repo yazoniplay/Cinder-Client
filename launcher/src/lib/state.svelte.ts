@@ -37,7 +37,7 @@ export const app = $state({
   page: 'home' as Page,
   account: null as Account | null,
   instances: [] as Instance[],
-  motion: false,
+  motion: true,
   error: ''
 });
 
@@ -55,7 +55,7 @@ async function run(action: () => Promise<void>) {
 }
 
 export async function start() {
-  setMotion(read(MOTION_KEY) === 'on');
+  setMotion(read(MOTION_KEY) !== 'off');
   const name = read(ACCOUNT_KEY);
   if (desktop) {
     await run(async () => {

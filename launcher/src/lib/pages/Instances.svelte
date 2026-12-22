@@ -46,7 +46,8 @@
   form { display: flex; gap: 10px; }
   ul { list-style: none; margin: 24px 0 0; padding: 0; max-width: 560px; }
   li { transition: background 220ms ease, padding 220ms var(--motion-spring), transform 220ms var(--motion-spring); display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  li:hover { background: rgb(255 255 255 / .025); padding-left: 10px; padding-right: 10px; }\n  li > span:first-child { display: flex; flex-direction: column; }
+  li:hover { background: rgb(255 255 255 / .025); padding-left: 10px; padding-right: 10px; }
+  li > span:first-child { display: flex; flex-direction: column; }
   small, .empty { color: var(--text-dim); font-size: 13px; }
   .confirm { display: flex; gap: 8px; }
 </style>

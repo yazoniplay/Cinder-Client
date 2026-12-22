@@ -46,5 +46,9 @@
     <rect x="8" y="8" width="11.5" height="12" rx="1.7"/><path d="M15.5 8V5.8A1.8 1.8 0 0 0 13.7 4H5.8A1.8 1.8 0 0 0 4 5.8v8A1.8 1.8 0 0 0 5.8 15.6H8"/>
   {:else if name === 'arrow-up-right'}
     <path d="M7 17 17 7M7 7h10v10"/>
+  {:else if name === 'image'}
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4.5 17 5-5 3.2 3 2.3-2 4.5 4"/>
+  {:else if name === 'shield'}
+    <path d="M12 3.5 19 6v5.3c0 4.2-2.7 7.3-7 9.2-4.3-1.9-7-5-7-9.2V6l7-2.5Z"/><path d="m9 12 2 2 4-4"/>
   {/if}
 </svg>

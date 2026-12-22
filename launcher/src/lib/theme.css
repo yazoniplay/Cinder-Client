@@ -1,16 +1,17 @@
-@import '@fontsource/bricolage-grotesque/latin-400.css';
-@import '@fontsource/bricolage-grotesque/latin-500.css';
-@import '@fontsource/bricolage-grotesque/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
 :root {
-  --bg: #14110f;
-  --surface: #1e1a17;
-  --raised: #28231f;
-  --line: rgb(255 240 230 / 0.07);
-  --text: #efe8e1;
-  --text-dim: #a0968c;
+  --bg: #111214;
+  --surface: #191a1d;
+  --raised: #222428;
+  --line: rgb(255 255 255 / 0.075);
+  --text: #f0f0f1;
+  --text-dim: #999ba1;
   --ember: #ff6a1f;
-  --pill: rgb(38 34 36 / 0.82);
+  --pill: #1b1d20;
   --ember-press: #c94a0c;
 
   --radius: 16px;
@@ -21,7 +22,7 @@
   --space-5: 32px;
   --space-6: 48px;
 
-  --font: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --text-sm: 0.8125rem;
   --text-base: 0.9375rem;
   --text-lg: 1.25rem;
@@ -76,10 +77,8 @@ input:not(.pill), select, textarea { border-radius: var(--radius); }
 
 .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pill); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
 .pill { position: relative; isolation: isolate; overflow: hidden; transition: transform var(--motion-fast), filter var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast); }
-.pill::after { content: ''; position: absolute; z-index: -1; inset: -1px; background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / .18) 48%, transparent 70%); transform: translateX(-140%) skewX(-18deg); pointer-events: none; }
-.pill:hover:not(:disabled)::after { animation: cinder-sweep 850ms var(--motion-smooth) both; }
-.pill:hover:not(:disabled) { filter: brightness(1.25); transform: translateY(-2px); box-shadow: 0 7px 20px #0003; }
-.pill:active:not(:disabled) { transform: translateY(0) scale(.96); filter: brightness(.92); }
+.pill:hover:not(:disabled) { filter: brightness(1.12); }
+.pill:active:not(:disabled) { filter: brightness(.94); }
 input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 @keyframes cinder-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes cinder-glow { 0%,100% { box-shadow: 0 0 0 rgb(255 106 31 / 0); } 50% { box-shadow: 0 0 22px rgb(255 106 31 / .16); } }
@@ -93,11 +92,10 @@ input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 :root[data-low-end='false'] .shell main { animation: cinder-rise 650ms var(--motion-spring) both; }
 :root[data-low-end='false'] .round.active svg { animation: cinder-icon-pop 420ms var(--motion-spring) both; }
 :root[data-low-end='false'] .rail nav { animation: cinder-rise 650ms 120ms var(--motion-spring) both; }
-:root[data-low-end='false'] .pill.primary:not(:disabled) { animation: cinder-soft-pulse 4.8s ease-in-out infinite; }
 :root[data-low-end='false'] h2 { animation: cinder-rise 420ms var(--motion-spring) both; }
 
 :root[data-low-end='false'] .avatar { transition: transform 300ms var(--motion-spring), box-shadow 300ms ease; }
-:root[data-low-end='false'] .avatar:hover { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
+:root[data-low-end='false'] .avatar:hover { filter: brightness(1.08); }
 .pill:disabled { cursor: not-allowed; opacity: 0.55; }
 .pill.primary { background: var(--ember); color: #21130d; }
 input.pill { font-weight: 500; cursor: text; min-width: 220px; }

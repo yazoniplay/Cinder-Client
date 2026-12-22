@@ -22,6 +22,16 @@ pub fn create_instance(app: AppHandle, name: String) -> Result<Instance, String>
 }
 
 #[tauri::command]
+pub fn rename_instance(app: AppHandle, id: String, name: String) -> Result<Instance, String> {
+    store(&app)?.rename(&id, &name).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn duplicate_instance(app: AppHandle, id: String, name: String) -> Result<Instance, String> {
+    store(&app)?.duplicate(&id, &name).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub fn delete_instance(app: AppHandle, id: String) -> Result<(), String> {
     store(&app)?.delete(&id).map_err(|e| e.to_string())
 }

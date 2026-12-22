@@ -34,15 +34,16 @@
           canvas,
           width: 360,
           height: 440,
+          renderPaused: true,
           skin: 'https://mc-heads.net/skin/8667ba71b85a4004af54457a9734eed7'
         });
         viewer.controls.enableRotate = true;
         viewer.controls.enableZoom = false;
         viewer.controls.enablePan = false;
-        viewer.autoRotate = app.motion;
-        viewer.autoRotateSpeed = 0.65;
-        viewer.animation = new skinview3d.IdleAnimation();
+        viewer.autoRotate = false;
+        viewer.animation = null;
         viewer.zoom = 0.9;
+        viewer.render();
       } catch {
         loadError = true;
       }
@@ -75,7 +76,7 @@
     </div>
   </div>
 
-  <div class="skin-stage">
+  <div class="skin-stage" onpointerdown={() => { if (viewer) viewer.renderPaused = false; }} onpointerup={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }} onpointercancel={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }} onpointerleave={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }}>
     <div class="player-tag">{app.account?.name ?? 'Steve'}</div>
     <canvas bind:this={canvas} aria-label="Interactive 3D preview of the default Minecraft Steve skin"></canvas>
     {#if loadError}

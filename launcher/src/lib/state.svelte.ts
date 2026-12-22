@@ -51,7 +51,9 @@ export const app = $state({
   settings: { memory_mb: 1024, java_path: null } as LauncherSettings,
   installedInstanceIds: [] as string[],
   installingInstanceId: '',
-  launchingInstanceId: ''
+  launchingInstanceId: '',
+  lastLaunchPid: null as number | null,
+  launchMessage: ''
 });
 
 export const desktop = isTauri();
@@ -202,8 +204,11 @@ export function launchMinecraftInstance(instanceId: string) {
   return run(async () => {
     if (!app.account) throw new Error('Add an offline player account before launching Minecraft.');
     app.launchingInstanceId = instanceId;
+    app.launchMessage = '';
+    app.lastLaunchPid = null;
     try {
-      await invoke<number>('launch_instance', { instanceId, username: app.account.name });
+      app.lastLaunchPid = await invoke<number>('launch_instance', { instanceId, username: app.account.name });
+      app.launchMessage = `Minecraft started (process ${app.lastLaunchPid}).`;
     } finally {
       app.launchingInstanceId = '';
     }

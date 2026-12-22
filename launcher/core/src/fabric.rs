@@ -1,5 +1,6 @@
 //! Fabric Meta profile retrieval and Mojang version-profile merging.
 use reqwest::Client;
+use serde::Deserialize;
 use thiserror::Error;
 use crate::version::VersionJson;
 
@@ -20,6 +21,42 @@ pub enum Error {
     Json(#[from] serde_json::Error),
     #[error("Fabric profile targets Minecraft {actual:?}, expected {expected}")]
     VersionMismatch { expected: String, actual: Option<String> },
+}
+
+#[derive(Deserialize)]
+struct LoaderVersionEntry {
+    loader: LoaderVersion,
+}
+
+#[derive(Deserialize)]
+struct LoaderVersion {
+    version: String,
+    #[serde(default)]
+    stable: bool,
+}
+
+/// Returns the newest stable Fabric Loader version for a Minecraft release.
+pub async fn latest_stable_loader_version(game: &str) -> Result<String, Error> {
+    if game.is_empty() || game.len() > 32
+        || !game.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+    {
+        return Err(Error::EmptyVersion);
+    }
+    let url = format!("{}v2/versions/loader/{game}", FABRIC_META_BASE_URL);
+    let response = Client::new().get(&url).send().await.map_err(|source| Error::Request {
+        url: url.clone(), source,
+    })?;
+    let status = response.status();
+    if !status.is_success() {
+        return Err(Error::HttpStatus { url, status: status.as_u16() });
+    }
+    let versions: Vec<LoaderVersionEntry> = response.json().await.map_err(|source| Error::Request {
+        url: url.clone(), source,
+    })?;
+    versions.into_iter().find(|entry| entry.loader.stable)
+        .or_else(|| None)
+        .map(|entry| entry.loader.version)
+        .ok_or(Error::EmptyVersion)
 }
 
 /// Fetches the standard client profile for the requested Minecraft and Fabric Loader versions.

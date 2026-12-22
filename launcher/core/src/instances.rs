@@ -64,8 +64,20 @@ impl InstanceStore {
     }
 
     pub fn create(&self, name: &str, mc_version: &str) -> Result<Instance, InstanceError> {
+        self.create_with_loader(name, mc_version, Loader::Vanilla)
+    }
+
+    pub fn create_with_loader(
+        &self,
+        name: &str,
+        mc_version: &str,
+        loader: Loader,
+    ) -> Result<Instance, InstanceError> {
         let name = sanitize_name(name)?;
         validate_version(mc_version)?;
+        if let Loader::Fabric { version } = &loader {
+            validate_version(version)?;
+        }
         let mut instances = self.load_entries()?;
         ensure_unique_name(&instances, &name)?;
 
@@ -78,7 +90,7 @@ impl InstanceStore {
             id,
             name,
             mc_version: mc_version.to_owned(),
-            loader: Loader::Vanilla,
+            loader,
             dir,
         };
         instances.push(instance.clone());

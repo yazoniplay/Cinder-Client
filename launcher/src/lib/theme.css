@@ -1,7 +1,4 @@
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
+
 
 :root {
   --bg: #111214;
@@ -22,7 +19,7 @@
   --space-5: 32px;
   --space-6: 48px;
 
-  --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Segoe UI', Arial, system-ui, sans-serif;
   --text-sm: 0.8125rem;
   --text-base: 0.9375rem;
   --text-lg: 1.25rem;

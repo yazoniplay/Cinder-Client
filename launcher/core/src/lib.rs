@@ -20,5 +20,5 @@ pub use java::{ensure_java, Error as JavaError, JAVA_RUNTIME_INDEX_URL};
 pub use launch::{build_command, LaunchAccount, LaunchContext};
 pub use manifest::{Error as ManifestError, Manifest, VersionRef};
 pub use mods::{list_mods, remove_mod, set_mod_enabled, ModEntry, ModError};
-pub use modrinth::{install_modrinth_version, search_modrinth, ModrinthError, ModrinthHit};
+pub use modrinth::{install_modrinth_project, search_modrinth, ModrinthError, ModrinthHit};
 pub use version::{resolve_libraries, Arch, AssetIndexRef, JavaVersion, Library, Os, VersionArguments, VersionJson};

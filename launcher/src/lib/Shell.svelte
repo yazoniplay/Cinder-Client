@@ -41,7 +41,7 @@
 <style>
   .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: var(--bg) url('/background.jpg') center / cover no-repeat; }
   .rail, main { position: relative; z-index: 1; }
-  main { position: relative; flex: 1; min-width: 0; margin: 12px 12px 12px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); border-radius: 26px; background: linear-gradient(110deg, rgb(16 14 15 / .82), rgb(16 14 15 / .68) 58%, rgb(16 14 15 / .48)); backdrop-filter: blur(5px); }
+  main { position: relative; flex: 1; min-width: 0; margin: 12px 12px 12px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); border-radius: 26px; background: linear-gradient(110deg, rgb(16 14 15 / .94), rgb(16 14 15 / .90) 58%, rgb(16 14 15 / .84)); }
   header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }
   .window { position: absolute; top: 8px; right: 10px; display: flex; gap: 2px; }
   .window button { transition: transform 180ms var(--motion-spring), background 180ms ease, color 180ms ease; width: 32px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #8d8784; cursor: pointer; }

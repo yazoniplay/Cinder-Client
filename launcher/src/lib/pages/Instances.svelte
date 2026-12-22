@@ -39,7 +39,7 @@
     loadInstanceMods(instanceId);
   }
 
-  function searchMods(instanceId: string, version: string) {
+  function searchMods(version: string) {
     searchInstanceMods(modQuery, version);
   }
 
@@ -144,7 +144,7 @@
       {#if managingMods === instance.id}
         <section class="mods-panel" aria-label={`Mods for ${instance.name}`}>
           <div class="mods-heading"><strong>Installed mods</strong><span>{app.mods.length} JAR{app.mods.length === 1 ? '' : 'S'}</span></div>
-          <form class="mod-search" onsubmit={(event) => { event.preventDefault(); searchMods(instance.id, instance.mc_version); }}>
+          <form class="mod-search" onsubmit={(event) => { event.preventDefault(); searchMods(instance.mc_version); }}>
             <input bind:value={modQuery} placeholder="Search Fabric mods on Modrinth..." aria-label="Search Modrinth mods" />
             <button type="submit" class="pill primary" disabled={!modQuery.trim()}>SEARCH</button>
           </form>

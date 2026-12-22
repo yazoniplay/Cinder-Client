@@ -1,179 +1,145 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import FluentIcon from '../FluentIcon.svelte';
   import { app, desktop } from '../state.svelte';
 
   const instance = $derived(app.instances[0]);
-  let canvas: HTMLCanvasElement;
-  let viewer = $state.raw<any>(null);
-  let loadError = $state(false);
+  const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
 
   function open(url: string) {
     if (desktop) openUrl(url);
     else window.open(url, '_blank', 'noreferrer');
   }
-
-  $effect(() => {
-    if (viewer) viewer.autoRotate = app.motion;
-  });
-
-  onMount(() => {
-    let disposed = false;
-    const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/skinview3d@3.4.1/bundles/skinview3d.bundle.js';
-    script.async = true;
-    script.onload = () => {
-      if (disposed || !canvas) return;
-      try {
-        const skinview3d = (window as any).skinview3d;
-        if (!skinview3d) throw new Error('Skin renderer did not load');
-        viewer = new skinview3d.SkinViewer({
-          canvas,
-          width: 220,
-          height: 280,
-          renderPaused: true,
-          skin: 'https://mc-heads.net/skin/8667ba71b85a4004af54457a9734eed7'
-        });
-        viewer.controls.enableRotate = true;
-        viewer.controls.enableZoom = false;
-        viewer.controls.enablePan = false;
-        viewer.autoRotate = false;
-        viewer.animation = null;
-        viewer.zoom = 0.82;
-        viewer.render();
-      } catch {
-        loadError = true;
-      }
-    };
-    script.onerror = () => { loadError = true; };
-    document.head.appendChild(script);
-    return () => {
-      disposed = true;
-      viewer?.dispose();
-      script.remove();
-    };
-  });
 </script>
 
-<div class="home">
-  <div class="hero">
-    <span class="pill tag">Minecraft 1.21.4</span>
-    <h1>CINDER</h1>
-    <p>
-      Your own Minecraft setup, built to stay smooth on older computers.
-      {instance ? `Ready instance: ${instance.name}.` : 'Create an instance to get started.'}
-    </p>
-    <div class="actions">
-      <button type="button" class="pill primary" disabled title="Launching the game is not built yet">
-        <FluentIcon name="play" size={16} /> PLAY
-      </button>
-      <button type="button" class="pill" onclick={() => (app.page = 'instances')}>
-        <FluentIcon name="sliders" size={16} /> CONFIGURE
-      </button>
+<section class="home">
+  <div class="topline">
+    <div class="quick-links">
+      <span class="status-dot"></span>
+      <span>CINDER CLIENT</span>
+      <span class="separator">/</span>
+      <span class="muted">MINECRAFT JAVA</span>
+    </div>
+    <div class="top-actions">
+      <button class="top-link" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}><FluentIcon name="globe" size={14}/> WEBSITE</button>
+      <button class="top-link" type="button" onclick={() => (app.page = 'settings')}><FluentIcon name="settings" size={14}/> SETTINGS</button>
     </div>
   </div>
 
-  <div class="skin-stage" onpointerdown={() => { if (viewer) viewer.renderPaused = false; }} onpointerup={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }} onpointercancel={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }} onpointerleave={() => { if (viewer) { viewer.renderPaused = true; viewer.render(); } }}>
-    <div class="player-tag">{app.account?.name ?? 'Steve'}</div>
-    <canvas bind:this={canvas} aria-label="Interactive 3D preview of the default Minecraft Steve skin"></canvas>
-    {#if loadError}
-      <div class="skin-error">Skin preview couldn't load. Check your internet connection.</div>
-    {/if}
-    <div class="skin-shadow"></div>
-    <span class="drag-hint">DRAG TO ROTATE</span>
-  </div>
-</div>
+  <div class="feature-row">
+    <section class="feature">
+      <div class="feature-art"></div>
+      <div class="feature-shade"></div>
+      <div class="feature-copy">
+        <span class="eyebrow"><span class="live-dot"></span> YOUR MINECRAFT, REFINED</span>
+        <h1>Minecraft <span>1.21.4</span></h1>
+        <p>A cleaner way to manage your Minecraft experience. Your instances, your setup, all in one place.</p>
+        <div class="feature-meta">
+          <span><FluentIcon name="server" size={13}/> {app.instances.length} INSTANCE{app.instances.length === 1 ? '' : 'S'}</span>
+          <span><FluentIcon name="puzzle" size={13}/> JAVA EDITION</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="launch" disabled title="Game launching is not implemented yet"><FluentIcon name="play" size={15}/> LAUNCH GAME <span class="launch-version">1.21.4</span></button>
+          <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> INSTANCES</button>
+        </div>
+        <small class="launch-note">Game launching is coming soon.</small>
+      </div>
+    </section>
 
-<footer>
-  <button type="button" class="pill" disabled title="The mod list arrives with the mod manager">
-    <FluentIcon name="list" size={16} /> MOD LIST (SOON)
-  </button>
-  <div class="links">
-    <button type="button" class="pill" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>GITHUB</button>
-    <button type="button" class="pill" onclick={() => open('https://yazoniplay.github.io/Cinder-Client/')}>OUR SITE</button>
+    <aside class="profile">
+      <div class="profile-head"><span>PLAYER PROFILE</span><span class="profile-status"><i></i> LOCAL</span></div>
+      <div class="skin-wrap">
+        <img src={skinUrl} alt="Minecraft player skin" />
+      </div>
+      <strong class="player-name">{app.account?.name ?? 'Guest'}</strong>
+      <span class="player-sub">{app.account ? 'Offline account' : 'Not signed in'}</span>
+      <button class="profile-button" type="button" onclick={() => (app.page = 'account')}>{app.account ? 'MANAGE ACCOUNT' : 'ADD ACCOUNT'} <FluentIcon name="chevron" size={13}/></button>
+      <div class="profile-foot"><span>ACTIVE INSTANCE</span><b>{instance?.name ?? 'No instance selected'}</b></div>
+    </aside>
   </div>
-</footer>
+
+  <section class="updates">
+    <div class="section-heading"><div><span class="eyebrow">WHAT'S HAPPENING</span><h2>Discover Cinder</h2></div><span class="section-caption">LATEST &amp; UPDATES</span></div>
+    <div class="cards">
+      <button class="news-card release" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
+        <div class="card-art"><div class="release-mark"><FluentIcon name="play" size={25}/></div><span class="art-label">CINDER CLIENT</span></div>
+        <div class="card-copy"><div><b>Meet Cinder</b><span>Built for your Minecraft setup.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+      </button>
+      <button class="news-card setups" type="button" onclick={() => (app.page = 'instances')}>
+        <div class="card-art"><div class="stack-cubes"><i></i><i></i><i></i></div><span class="art-label">YOUR SETUPS</span></div>
+        <div class="card-copy"><div><b>Your instances</b><span>Manage versions and loaders.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+      </button>
+      <button class="news-card community" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
+        <div class="card-art"><div class="community-mark"><FluentIcon name="globe" size={27}/></div><span class="art-label">STAY IN THE LOOP</span></div>
+        <div class="card-copy"><div><b>Follow development</b><span>See what's being worked on.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+      </button>
+    </div>
+  </section>
+</section>
 
 <style>
-  .home { position: relative; flex: 1; min-height: 390px; display: flex; align-items: center; }
-  .hero { position: relative; z-index: 2; max-width: 390px; display: flex; flex-direction: column; align-items: flex-start; }
-  .hero > * { animation: cinder-rise 650ms var(--motion-spring) both; }
-  .hero > .tag { animation-delay: 80ms; }
-  .hero > h1 { animation-delay: 160ms; }
-  .hero > p { animation-delay: 240ms; }
-  .hero > .actions { animation-delay: 320ms; }
-  .tag { min-height: 30px; cursor: default; color: var(--text-dim); transition: color 220ms ease, border-color 220ms ease; }
-  .tag:hover { color: var(--text); }
-  h1 { margin: 20px 0 12px; font-size: 64px; line-height: 1; letter-spacing: -0.02em; }
-  p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--text-dim); }
-  .actions { display: flex; gap: 10px; margin-top: 32px; }
-  footer { animation: cinder-rise 650ms 180ms var(--motion-spring) both; display: flex; justify-content: space-between; margin: 0 -40px; }
-  .links { display: flex; gap: 8px; }
-  .skin-stage {
-    position: absolute; z-index: 1; top: 1%; right: 0; bottom: 0;
-    width: min(48%, 470px); display: flex; align-items: center; justify-content: center;
-    cursor: grab; user-select: none; isolation: isolate;
-    animation: cinder-rise 900ms 120ms var(--motion-spring) both;
-  }
-  .skin-stage::before {
-    content: ''; position: absolute; z-index: 0; width: 82%; aspect-ratio: 1;
-    border-radius: 50%; border: 1px solid rgb(255 255 255 / .06);
-    background: radial-gradient(circle, rgb(255 106 31 / .10), rgb(255 106 31 / .025) 42%, transparent 70%);
-    border-color: rgb(255 255 255 / .035);
-    pointer-events: none;
-  }
-  .skin-stage::after {
-    content: ''; position: absolute; z-index: 0; left: 18%; right: 18%; bottom: 12%;
-    height: 22%; border-radius: 50%;
-    background: radial-gradient(ellipse, rgb(255 103 34 / .18), transparent 70%);
-    filter: none; opacity: .45;
-    pointer-events: none;
-  }
-  .skin-stage canvas {
-    position: relative; z-index: 2; width: min(100%, 390px); height: min(100%, 440px);
-    object-fit: contain; filter: drop-shadow(0 18px 26px rgb(0 0 0 / .34));
-    translate: 0 0;
-    animation: none; 
-    transition: filter 450ms ease;
-  }
-  .skin-stage:hover canvas { filter: drop-shadow(0 22px 34px rgb(255 100 30 / .2)); }
-  .skin-stage:active { cursor: grabbing; }
-  .player-tag {
-    position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
-    animation: none;
-    padding: 5px 9px; border-radius: 2px; background: rgb(12 12 12 / 78%); color: #f5f5f5;
-    border: 1px solid rgb(255 255 255 / 13%);
-    font-family: "Minecraft", "Minecraftia", "Courier New", monospace;
-    font-size: 17px; font-weight: 700; letter-spacing: .01em;
-    text-shadow: 2px 2px 0 #252525, -1px -1px 0 #252525, 1px -1px 0 #252525, -1px 1px 0 #252525;
-    box-shadow: 0 3px 12px #0009; white-space: nowrap; pointer-events: none; image-rendering: pixelated;
-  }
-  .player-tag::after { content: none; }
-  .skin-shadow {
-    position: absolute; bottom: 8%; left: 50%; width: 230px; height: 34px;
-    animation: none;
-    transform: translateX(-50%); background: radial-gradient(ellipse,#d8dce2a8 0%,#aeb4c34d 43%,transparent 72%);
-    filter: blur(5px); pointer-events: none;
-  }
-  .drag-hint {
-    position: absolute; z-index: 3; bottom: 3%; left: 50%; transform: translateX(-50%);
-    transition: opacity 220ms ease, transform 220ms var(--motion-spring);
-    color: #ffffff70; font-size: 9px; font-weight: 700; letter-spacing: .14em;
-    opacity: 0; transition: opacity .2s ease; white-space: nowrap; pointer-events:none;
-  }
-  .skin-stage:hover .drag-hint { opacity: 1; transform: translate(-50%, -5px); }
-  .skin-error { position:absolute; z-index:5; bottom:0; color:#fff9; font-size:10px; text-align:center; }
-  @media (max-width:760px) {
-    .skin-stage { right:-28px; width:48%; opacity:.88; }
-    .skin-stage canvas { transform:scale(.8); }
-    .player-tag { font-size:13px; padding:4px 7px; }
-    .hero { max-width:52%; }
-    h1 { font-size:52px; }
-    footer { margin-left:-24px; margin-right:-24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .skin-stage::before, .skin-stage::after, .player-tag, .skin-shadow { animation: none; }
-    .skin-stage canvas { animation: none; translate: 0 0; }
-  }
+  .home { flex:1; min-height:0; display:flex; flex-direction:column; gap:18px; padding-bottom:6px; }
+  .topline { height:25px; flex:none; display:flex; align-items:center; justify-content:space-between; color:var(--text-dim); font-size:9px; font-weight:800; letter-spacing:.13em; }
+  .quick-links,.top-actions { display:flex; align-items:center; gap:10px; }
+  .status-dot,.live-dot { width:6px; height:6px; display:inline-block; border-radius:50%; background:var(--ember); box-shadow:0 0 9px rgb(255 106 31 / .55); }
+  .separator,.muted { color:#77716e; }
+  .top-link { display:flex; align-items:center; gap:6px; border:0; background:transparent; color:var(--text-dim); font:inherit; cursor:pointer; padding:5px 7px; border-radius:7px; transition:background .16s ease,color .16s ease; }
+  .top-link:hover { color:var(--text); background:var(--pill); }
+  .feature-row { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:12px; min-height:260px; }
+  .feature,.profile,.news-card { border:1px solid rgb(255 255 255 / .085); border-radius:15px; overflow:hidden; background:rgb(18 17 18 / .86); }
+  .feature { min-height:260px; position:relative; isolation:isolate; display:flex; align-items:center; }
+  .feature-art { position:absolute; inset:0; z-index:-2; background-image:url('/background.jpg'); background-size:cover; background-position:center 43%; opacity:.72; }
+  .feature-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(13,12,13,.97) 0%,rgba(13,12,13,.88) 43%,rgba(13,12,13,.25) 100%),linear-gradient(0deg,rgba(13,12,13,.55),transparent 60%); }
+  .feature-copy { width:min(440px,76%); padding:25px 28px; }
+  .eyebrow { display:flex; align-items:center; gap:7px; color:#d5a58d; font-size:9px; font-weight:800; letter-spacing:.15em; }
+  h1 { margin:13px 0 9px; color:#fff; font-size:clamp(24px,3vw,34px); line-height:1.08; letter-spacing:-.045em; }
+  h1 span { color:#e7a078; }
+  .feature-copy p { max-width:370px; margin:0; color:#c0b9b5; font-size:11px; line-height:1.7; }
+  .feature-meta { display:flex; flex-wrap:wrap; gap:15px; margin-top:14px; color:#c2b9b3; font-size:8px; font-weight:800; letter-spacing:.08em; }
+  .feature-meta span { display:flex; align-items:center; gap:5px; }
+  .actions { display:flex; align-items:center; gap:8px; margin-top:17px; }
+  .launch,.secondary { height:34px; display:flex; align-items:center; gap:8px; padding:0 13px; border-radius:7px; font-size:9px; font-weight:900; letter-spacing:.06em; }
+  .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:.72; cursor:not-allowed; }
+  .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
+  .secondary { border:1px solid rgb(255 255 255 / .14); background:rgb(255 255 255 / .07); color:#eee; cursor:pointer; transition:background .16s ease; }
+  .secondary:hover { background:rgb(255 255 255 / .13); }
+  .launch-note { display:block; margin-top:7px; color:#8d8580; font-size:8px; }
+  .profile { display:flex; flex-direction:column; align-items:center; padding:13px 12px 10px; background:linear-gradient(160deg,rgba(38,31,29,.95),rgba(17,16,17,.96)); }
+  .profile-head { width:100%; display:flex; justify-content:space-between; align-items:center; color:#918984; font-size:8px; font-weight:900; letter-spacing:.1em; }
+  .profile-status { display:flex; align-items:center; gap:4px; color:#c7a18e; font-size:7px; }
+  .profile-status i { width:5px; height:5px; border-radius:50%; background:var(--ember); }
+  .skin-wrap { height:116px; width:100%; display:flex; justify-content:center; align-items:center; margin-top:5px; overflow:hidden; }
+  .skin-wrap img { display:block; height:112px; max-width:100%; object-fit:contain; image-rendering:pixelated; }
+  .player-name { color:#fff; font-size:13px; margin-top:0; }
+  .player-sub { color:#9b928c; font-size:8px; margin-top:3px; }
+  .profile-button { width:100%; height:27px; display:flex; justify-content:center; align-items:center; gap:7px; margin-top:10px; border:1px solid rgb(255 106 31 / .28); border-radius:6px; background:rgb(255 106 31 / .12); color:#e9a17c; font-size:8px; font-weight:900; letter-spacing:.06em; cursor:pointer; }
+  .profile-foot { width:100%; margin-top:auto; padding-top:9px; display:flex; flex-direction:column; gap:4px; border-top:1px solid rgb(255 255 255 / .07); }
+  .profile-foot span { color:#77716e; font-size:7px; font-weight:800; letter-spacing:.1em; }
+  .profile-foot b { color:#cfc7c2; font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .updates { display:flex; flex-direction:column; gap:10px; min-height:0; }
+  .section-heading { display:flex; align-items:flex-end; justify-content:space-between; }
+  .section-heading h2 { margin:4px 0 0; color:#f4efec; font-size:17px; letter-spacing:-.035em; }
+  .section-caption { color:#77716e; font-size:8px; font-weight:800; letter-spacing:.12em; padding-bottom:3px; }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .news-card { min-width:0; padding:0; text-align:left; color:inherit; cursor:pointer; transition:border-color .16s ease,background .16s ease; }
+  .news-card:hover { border-color:rgb(255 106 31 / .4); background:#201b19; }
+  .card-art { height:83px; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .release .card-art { background:radial-gradient(ellipse at 50% 30%,#794126 0%,#30201b 43%,#181516 100%); }
+  .setups .card-art { background:radial-gradient(ellipse at 50% 30%,#5d4637 0%,#29211d 48%,#171516 100%); }
+  .community .card-art { background:radial-gradient(ellipse at 50% 30%,#65402e 0%,#2c201c 48%,#171516 100%); }
+  .art-label { position:absolute; bottom:9px; right:11px; color:rgb(255 255 255 / .55); font-size:7px; font-weight:900; letter-spacing:.17em; }
+  .release-mark,.community-mark { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgb(255 185 144 / .4); border-radius:12px; color:#f4a477; background:rgb(255 106 31 / .12); box-shadow:0 8px 24px #0005; }
+  .stack-cubes { position:relative; width:50px; height:42px; }
+  .stack-cubes i { position:absolute; width:25px; height:25px; transform:rotate(45deg) skew(-7deg,-7deg); border:1px solid #d89b76; background:linear-gradient(135deg,#bd7045,#603a2b); box-shadow:0 6px 12px #0006; }
+  .stack-cubes i:nth-child(1) { left:12px; top:0; }
+  .stack-cubes i:nth-child(2) { left:0; top:14px; opacity:.8; }
+  .stack-cubes i:nth-child(3) { left:24px; top:14px; opacity:.8; }
+  .card-copy { min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; }
+  .card-copy div { min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .card-copy b { color:#eee7e2; font-size:9px; }
+  .card-copy span { color:#958b85; font-size:8px; line-height:1.3; }
+  .card-arrow { flex:none; width:23px; height:23px; display:grid; place-items:center; border-radius:6px; background:rgb(255 106 31 / .12); color:#d98a60; }
+  @media(max-width:850px) { .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
+  @media(max-width:650px) { .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .cards { grid-template-columns:1fr; } .card-art { height:65px; } }
+  @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>

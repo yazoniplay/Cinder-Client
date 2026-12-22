@@ -74,9 +74,10 @@ pub async fn search_modrinth_mods(query: String, minecraft_version: String) -> R
 pub async fn install_modrinth_mod(
     app: AppHandle,
     instance_id: String,
-    version_id: String,
+    project_id: String,
+    minecraft_version: String,
 ) -> Result<String, String> {
     let store = store(&app)?;
-    cinder_core::install_modrinth_version(store.root(), &instance_id, &version_id)
+    cinder_core::install_modrinth_project(store.root(), &instance_id, &project_id, &minecraft_version)
         .await.map_err(|e| e.to_string())
 }

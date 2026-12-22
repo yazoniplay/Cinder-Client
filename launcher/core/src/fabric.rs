@@ -54,7 +54,6 @@ pub async fn latest_stable_loader_version(game: &str) -> Result<String, Error> {
         url: url.clone(), source,
     })?;
     versions.into_iter().find(|entry| entry.loader.stable)
-        .or_else(|| None)
         .map(|entry| entry.loader.version)
         .ok_or(Error::EmptyVersion)
 }

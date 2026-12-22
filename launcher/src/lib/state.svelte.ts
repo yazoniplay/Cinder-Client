@@ -204,7 +204,7 @@ export function launchMinecraftInstance(instanceId: string) {
   return run(async () => {
     if (!app.account) throw new Error('Add an offline player account before launching Minecraft.');
     app.launchingInstanceId = instanceId;
-    app.launchMessage = '';
+    app.launchMessage = 'Checking files, installing missing components and preparing Minecraft…';
     app.lastLaunchPid = null;
     try {
       app.lastLaunchPid = await invoke<number>('launch_instance', { instanceId, username: app.account.name });

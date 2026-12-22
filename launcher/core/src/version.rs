@@ -1,6 +1,6 @@
 //! Mojang version JSON parsing and platform-specific library resolution.
 use std::collections::HashSet;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,7 +22,7 @@ impl Arch {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub struct VersionJson {
     #[serde(default)]
     pub id: Option<String>,
@@ -52,7 +52,7 @@ pub struct VersionArguments {
     pub jvm: Vec<Value>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct AssetIndexRef {
     pub id: String,
 }

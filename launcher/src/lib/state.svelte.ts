@@ -8,6 +8,8 @@ export interface Instance {
   mods?: string[];
 }
 
+export interface ModEntry { file_name: string; enabled: boolean; }
+
 export interface Account {
   name: string;
   uuid: string;
@@ -41,7 +43,8 @@ export const app = $state({
   instances: [] as Instance[],
   motion: false,
   error: '',
-  selectedInstanceId: read('cinder.selectedInstance') ?? ''
+  selectedInstanceId: read('cinder.selectedInstance') ?? '',
+  mods: [] as ModEntry[]
 });
 
 export const desktop = isTauri();
@@ -116,5 +119,25 @@ export function deleteInstance(id: string) {
   return run(async () => {
     await invoke('delete_instance', { id });
     app.instances = app.instances.filter((instance) => instance.id !== id);
+  });
+}
+
+export function loadInstanceMods(instanceId: string) {
+  return run(async () => {
+    app.mods = await invoke<ModEntry[]>('list_instance_mods', { instanceId });
+  });
+}
+
+export function setInstanceModEnabled(instanceId: string, fileName: string, enabled: boolean) {
+  return run(async () => {
+    await invoke('set_instance_mod_enabled', { instanceId, fileName, enabled });
+    app.mods = app.mods.map((mod) => mod.file_name === fileName ? { ...mod, enabled } : mod);
+  });
+}
+
+export function removeInstanceMod(instanceId: string, fileName: string) {
+  return run(async () => {
+    await invoke('remove_instance_mod', { instanceId, fileName });
+    app.mods = app.mods.filter((mod) => mod.file_name !== fileName);
   });
 }

@@ -44,7 +44,7 @@ pub struct VersionJson {
     pub java_version: Option<JavaVersion>,
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub struct VersionArguments {
     #[serde(default)]
     pub game: Vec<Value>,
@@ -57,14 +57,14 @@ pub struct AssetIndexRef {
     pub id: String,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct JavaVersion {
     pub component: String,
     #[serde(rename = "majorVersion", default)]
     pub major_version: Option<u32>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct VersionLibrary {
     pub name: String,
     #[serde(default)]
@@ -77,7 +77,7 @@ pub struct VersionLibrary {
     pub rules: Option<Vec<LibraryRule>>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct LibraryDownloads {
     #[serde(default)]
     pub artifact: Option<Artifact>,
@@ -85,7 +85,7 @@ pub struct LibraryDownloads {
     pub classifiers: std::collections::HashMap<String, Artifact>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Artifact {
     #[serde(default)]
     pub path: Option<String>,
@@ -97,14 +97,14 @@ pub struct Artifact {
     pub size: Option<u64>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct LibraryRule {
     pub action: String,
     #[serde(default)]
     pub os: Option<RuleOs>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct RuleOs {
     #[serde(default)]
     pub name: Option<String>,

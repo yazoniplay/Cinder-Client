@@ -1,5 +1,5 @@
 //! Thin wrappers that expose `cinder-core` to the web view.
-use cinder_core::{Account, Instance, InstanceStore, Loader, ModEntry};
+use cinder_core::{Account, Instance, InstanceStore, Loader, ModEntry, LaunchAccount, LaunchContext};
 use tauri::{AppHandle, Manager};
 
 const MINECRAFT_VERSION: &str = "1.21.4";
@@ -111,4 +111,58 @@ pub fn get_launcher_settings(app: AppHandle) -> Result<cinder_core::LauncherSett
 #[tauri::command]
 pub fn save_launcher_settings(app: AppHandle, settings: cinder_core::LauncherSettings) -> Result<(), String> {
     cinder_core::save_settings(&settings_path(&app)?, &settings).map_err(|e| e.to_string())
+}
+
+
+#[tauri::command]
+pub async fn install_instance(app: AppHandle, instance_id: String) -> Result<(), String> {
+    let store = store(&app)?;
+    let instance = store.list().map_err(|e| e.to_string())?
+        .into_iter().find(|item| item.id == instance_id)
+        .ok_or_else(|| "Instance was not found".to_owned())?;
+    cinder_core::install_instance(store.root(), &instance, |_| {})
+        .await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn launch_instance(
+    app: AppHandle,
+    instance_id: String,
+    username: String,
+) -> Result<u32, String> {
+    let store = store(&app)?;
+    let instance = store.list().map_err(|e| e.to_string())?
+        .into_iter().find(|item| item.id == instance_id)
+        .ok_or_else(|| "Instance was not found".to_owned())?;
+    let version_path = instance.dir.join("version.json");
+    let version: cinder_core::VersionJson = serde_json::from_slice(
+        &std::fs::read(&version_path).map_err(|_| "Install this instance before launching it.".to_owned())?
+    ).map_err(|e| format!("Installed version metadata is invalid: {e}"))?;
+    let settings = cinder_core::load_settings(&settings_path(&app)?).map_err(|e| e.to_string())?;
+    let java = if let Some(path) = settings.java_path {
+        let path = std::path::PathBuf::from(path);
+        if !path.is_file() { return Err("The Java executable in Settings does not exist.".to_owned()); }
+        path
+    } else {
+        let component = version.java_version.as_ref()
+            .map(|java| java.component.as_str())
+            .unwrap_or("java-runtime-delta");
+        let runtimes = app.path().app_data_dir().map_err(|e| e.to_string())?.join("runtimes");
+        cinder_core::ensure_java(component, &runtimes, |_| {}).await.map_err(|e| e.to_string())?
+    };
+    let account = cinder_core::offline_account(&username).map_err(|e| e.to_string())?;
+    let root = store.root();
+    let context = LaunchContext {
+        java,
+        game_dir: instance.dir.clone(),
+        assets_dir: root.join("shared").join("assets"),
+        libraries_dir: root.join("shared").join("libraries"),
+        natives_dir: instance.dir.join("natives"),
+        account: LaunchAccount::offline(account.name, account.uuid),
+        memory_mb: settings.memory_mb,
+    };
+    let mut command = cinder_core::build_command(&version, &context);
+    command.current_dir(&instance.dir);
+    let child = command.spawn().map_err(|e| format!("Could not start Minecraft: {e}"))?;
+    Ok(child.id())
 }

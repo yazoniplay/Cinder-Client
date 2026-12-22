@@ -1,36 +1,126 @@
 <script lang="ts">
   import { app, signIn, signOut } from '../state.svelte';
-  import { fade, fly } from 'svelte/transition';
+  import FluentIcon from '../FluentIcon.svelte';
+  import { openUrl } from '@tauri-apps/plugin-opener';
 
   let name = $state('');
+  let skinUrl = $state('');
+  let savedSkinUrl = $state('');
+  let section = $state<'profile' | 'appearance' | 'security'>('profile');
+  let appearanceSaved = $state(false);
+
+  $effect(() => {
+    try {
+      savedSkinUrl = localStorage.getItem('cinder.profile.skinPreview') ?? '';
+      skinUrl = savedSkinUrl;
+    } catch {}
+  });
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    signIn(name);
+    signIn(name.trim());
+  }
+
+  function saveAppearance(event: SubmitEvent) {
+    event.preventDefault();
+    const candidate = skinUrl.trim();
+    if (candidate && !/^https:\/\//i.test(candidate)) {
+      app.error = 'Skin preview URL must start with https://';
+      return;
+    }
+    try {
+      if (candidate) localStorage.setItem('cinder.profile.skinPreview', candidate);
+      else localStorage.removeItem('cinder.profile.skinPreview');
+      savedSkinUrl = candidate;
+      appearanceSaved = true;
+      app.error = '';
+    } catch {
+      app.error = 'Could not save appearance settings on this device.';
+    }
+  }
+
+  function openSkinEditor() {
+    openUrl('https://www.minecraft.net/msaprofile/mygames/editskin');
   }
 </script>
 
-<h2 in:fly={{ y: 10, duration: app.motion ? 340 : 0 }}>Account</h2>
-<p>
-  Offline accounts are for testing. They work in singleplayer and on servers with online mode
-  turned off. Microsoft sign-in is not built yet.
-</p>
+<div class="account-page">
+  <header class="page-head">
+    <div><p class="eyebrow">PLAYER PROFILE</p><h1>Account</h1><p class="intro">Your player identity and appearance in Cinder.</p></div>
+    <div class="account-chip"><span class="avatar">{app.account?.name?.slice(0,1).toUpperCase() ?? '?'}</span><div><strong>{app.account?.name ?? 'Guest'}</strong><small>{app.account ? 'Offline profile' : 'Not signed in'}</small></div></div>
+  </header>
 
-{#if app.account}
-  <p in:fly={{ y: 10, duration: app.motion ? 320 : 0 }}>Signed in as <strong>{app.account.name}</strong>.</p>
-  <button type="button" class="pill" in:fly={{ y: 10, delay: app.motion ? 70 : 0, duration: app.motion ? 320 : 0 }} onclick={signOut}>SIGN OUT</button>
-{:else}
-  <form in:fly={{ y: 12, duration: app.motion ? 360 : 0 }} onsubmit={submit}>
-    <input class="pill" bind:value={name} placeholder="Username" aria-label="Username" maxlength="16" />
-    <button type="submit" class="pill primary" disabled={!name}>USE OFFLINE ACCOUNT</button>
-  </form>
-{/if}
-{#if app.error}<p class="error" in:fade={{ duration: app.motion ? 220 : 0 }} role="alert">{app.error}</p>{/if}
+  {#if app.error}<p class="error" role="alert">{app.error}</p>{/if}
+
+  <div class="dashboard">
+    <aside class="profile-nav">
+      <p class="nav-label">PROFILE</p>
+      <button class:active={section === 'profile'} type="button" onclick={() => section = 'profile'}><FluentIcon name="person" size={15}/> Overview</button>
+      <button class:active={section === 'appearance'} type="button" onclick={() => section = 'appearance'}><FluentIcon name="image" size={15}/> Skin &amp; cape</button>
+      <button class:active={section === 'security'} type="button" onclick={() => section = 'security'}><FluentIcon name="shield" size={15}/> Account settings</button>
+      <div class="nav-rule"></div><p class="nav-label">SESSION</p>
+      {#if app.account}<button type="button" class="signout" onclick={signOut}><FluentIcon name="signout" size={15}/> Sign out</button>{/if}
+    </aside>
+
+    {#if section === 'profile'}
+      <section class="main-panel">
+        <article class="panel account-info">
+          <p class="panel-label">YOUR DETAILS</p><h2>Player information</h2><p class="muted">The identity currently used by this launcher.</p>
+          {#if app.account}
+            <div class="detail-row"><span>Username</span><strong>{app.account.name}</strong></div>
+            <div class="detail-row"><span>UUID</span><strong class="uuid">{app.account.uuid}</strong></div>
+            <div class="detail-row"><span>Account type</span><strong>Offline profile</strong></div>
+          {:else}
+            <form class="signin" onsubmit={submit}><label for="username">Choose a player name</label><input id="username" bind:value={name} maxlength="16" minlength="3" placeholder="Minecraft username" required/><button class="primary" type="submit" disabled={name.trim().length < 3}>CREATE OFFLINE PROFILE</button></form>
+            <p class="muted note">Offline profiles are for singleplayer and servers with online-mode disabled. Microsoft sign-in is not available yet.</p>
+          {/if}
+        </article>
+        <article class="panel stats-panel">
+          <p class="panel-label">CINDER ACTIVITY</p><h2>Launcher statistics</h2><p class="muted">Your local setup at a glance.</p>
+          <div class="stat-grid"><div><strong>{app.instances.length}</strong><span>Instances</span></div><div><strong>{app.installedInstanceIds.length}</strong><span>Installed</span></div><div><strong>{app.mods.length}</strong><span>Mods loaded</span></div></div>
+          <p class="muted note">Playtime and friend statistics are not tracked by Cinder yet.</p>
+        </article>
+      </section>
+      <aside class="panel appearance-card">
+        <p class="panel-label">PLAYER APPEARANCE</p><h2>Skin &amp; cape</h2><p class="muted">Preview your player identity.</p>
+        <div class="skin-preview">
+          {#if savedSkinUrl}<img src={savedSkinUrl} alt="Custom skin preview"/>{:else if app.account}<img src={'https://mc-heads.net/body/' + app.account.uuid + '/180'} alt="Minecraft player preview"/>{:else}<div class="skin-empty"><FluentIcon name="person" size={42}/><span>Sign in to preview</span></div>{/if}
+        </div>
+        <button type="button" class="outline" onclick={() => section = 'appearance'}>EDIT APPEARANCE</button>
+        <div class="cape-note"><FluentIcon name="shield" size={15}/><span><strong>Cape management</strong><small>Requires a Microsoft-connected Minecraft account.</small></span></div>
+      </aside>
+    {:else if section === 'appearance'}
+      <section class="wide-panel">
+        <p class="panel-label">CUSTOMIZATION</p><h2>Skin &amp; cape</h2><p class="muted">Set a skin preview for your Cinder profile, or open the official Minecraft skin editor.</p>
+        <div class="appearance-layout">
+          <div class="large-skin">{#if savedSkinUrl || app.account}<img src={savedSkinUrl || 'https://mc-heads.net/body/' + app.account?.uuid + '/220'} alt="Minecraft skin preview"/>{:else}<FluentIcon name="person" size={56}/>{/if}</div>
+          <div class="appearance-form">
+            <form onsubmit={saveAppearance}>
+              <label for="skin-url">Skin preview image URL</label><input id="skin-url" bind:value={skinUrl} placeholder="https://…/skin.png" spellcheck="false"/>
+              <small>This changes the preview inside Cinder only. Offline accounts cannot upload a skin to Minecraft servers.</small>
+              <div class="form-actions"><button class="primary" type="submit">SAVE PREVIEW</button><button class="outline" type="button" onclick={() => { skinUrl = ''; }}>RESET</button></div>
+              {#if appearanceSaved}<p class="success">Appearance preview saved.</p>{/if}
+            </form>
+            <div class="cape-box"><div class="cape-icon"><FluentIcon name="shield" size={20}/></div><div><strong>Capes</strong><p>Equipping an official cape requires a Microsoft account connected to Minecraft Java. Cinder's current offline login cannot change your in-game cape.</p><button class="text-button" type="button" onclick={openSkinEditor}>OPEN MINECRAFT PROFILE <FluentIcon name="arrow-up-right" size={13}/></button></div></div>
+          </div>
+        </div>
+      </section>
+    {:else}
+      <section class="wide-panel">
+        <p class="panel-label">ACCOUNT SETTINGS</p><h2>Account settings</h2><p class="muted">Manage the local player profile stored by Cinder.</p>
+        {#if app.account}
+          <div class="settings-row"><div><strong>Current profile</strong><small>{app.account.name} · Offline account</small></div><button class="outline" type="button" onclick={signOut}>SIGN OUT</button></div>
+          <div class="settings-row"><div><strong>Change player name</strong><small>Create and switch to another offline player identity.</small></div><button class="outline" type="button" onclick={() => { section = 'profile'; name = ''; }}>CHANGE NAME</button></div>
+        {:else}
+          <p class="muted">No account is currently signed in.</p>
+        {/if}
+        <div class="settings-row"><div><strong>Microsoft authentication</strong><small>Not implemented yet. Offline profile is currently active.</small></div><span class="state-tag">NOT AVAILABLE</span></div>
+      </section>
+    {/if}
+  </div>
+</div>
 
 <style>
-  input.pill { transition: box-shadow 220ms ease, transform 220ms var(--motion-spring); }
-  input.pill:focus { transform: translateY(-2px); }
-  p { max-width: 420px; color: var(--text-dim); font-size: 13px; line-height: 1.8; }
-  form { display: flex; gap: 10px; }
-  button { align-self: flex-start; }
+  .account-page{display:flex;flex-direction:column;gap:18px;padding-bottom:24px}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.eyebrow,.panel-label,.nav-label{margin:0 0 6px;color:var(--ember);font-size:9px;font-weight:900;letter-spacing:.15em}.page-head h1{margin:0;font-size:clamp(28px,4vw,36px);letter-spacing:-.045em}.intro,.muted{margin:5px 0 0;color:var(--text-dim);font-size:11px;line-height:1.55}.account-chip{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.account-chip>div{display:flex;flex-direction:column;gap:3px}.account-chip strong{font-size:11px}.account-chip small{color:var(--text-dim);font-size:9px}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgb(255 106 31 / .16);color:#e9a17c;font-weight:900}.dashboard{display:grid;grid-template-columns:175px minmax(0,1fr) 250px;align-items:start;gap:11px}.profile-nav,.panel,.wide-panel{border:1px solid var(--line);border-radius:14px;background:var(--panel)}.profile-nav{display:flex;flex-direction:column;gap:4px;padding:15px 10px}.nav-label{padding:0 8px;margin-top:2px;color:var(--text-dim);font-size:8px}.profile-nav button{display:flex;align-items:center;gap:9px;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--text-dim);font:inherit;font-size:10px;text-align:left;cursor:pointer}.profile-nav button:hover,.profile-nav button.active{background:rgb(255 106 31 / .09);color:#e7a078}.nav-rule{height:1px;margin:9px 4px;background:var(--line)}.profile-nav .signout{color:#d58b76}.main-panel{display:flex;flex-direction:column;gap:10px;min-width:0}.panel{padding:16px;min-width:0}.panel h2,.wide-panel h2{margin:0;font-size:17px;letter-spacing:-.03em}.panel-label{margin-bottom:5px}.detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.detail-row:last-child{border-bottom:0}.detail-row span{color:var(--text-dim);font-size:10px}.detail-row strong{font-size:10px;text-align:right}.uuid{max-width:65%;overflow-wrap:anywhere}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}.stat-grid div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgb(0 0 0 / .1)}.stat-grid strong{font-size:20px}.stat-grid span{color:var(--text-dim);font-size:9px}.note{margin-top:13px;font-size:9px}.appearance-card{display:flex;flex-direction:column;align-items:stretch}.skin-preview{height:190px;display:grid;place-items:center;margin:8px 0;overflow:hidden}.skin-preview img{height:180px;max-width:100%;object-fit:contain;image-rendering:pixelated}.skin-empty{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--text-dim);font-size:10px}.outline,.primary{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:rgb(255 255 255 / .035);color:var(--text);font-size:9px;font-weight:900;letter-spacing:.05em;cursor:pointer}.primary{border-color:rgb(255 106 31 / .35);background:#a64b22;color:white}.primary:disabled{opacity:.45;cursor:not-allowed}.cape-note{display:flex;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--ember)}.cape-note span{display:flex;flex-direction:column;gap:4px}.cape-note strong{color:var(--text);font-size:9px}.cape-note small{color:var(--text-dim);font-size:8px;line-height:1.4}.wide-panel{grid-column:2 / -1;padding:20px}.appearance-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;margin-top:17px}.large-skin{min-height:260px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgb(0 0 0 / .12);color:var(--text-dim)}.large-skin img{height:240px;max-width:100%;object-fit:contain;image-rendering:pixelated}.appearance-form{display:flex;flex-direction:column;gap:15px}.appearance-form form{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.appearance-form label,.signin label{color:var(--text);font-size:10px;font-weight:700}.appearance-form input,.signin input{width:min(100%,440px);padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:rgb(0 0 0 / .18);color:var(--text);font:inherit;font-size:11px}.appearance-form small{max-width:500px;color:var(--text-dim);font-size:9px;line-height:1.5}.form-actions{display:flex;gap:8px;margin-top:5px}.cape-box{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px}.cape-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgb(255 106 31 / .1);color:var(--ember)}.cape-box strong{font-size:11px}.cape-box p{margin:5px 0 9px;color:var(--text-dim);font-size:9px;line-height:1.6}.text-button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:#e7a078;font-size:8px;font-weight:900;cursor:pointer;padding:0}.success{margin:0;color:#9bc69e;font-size:9px}.signin{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:16px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}.settings-row div{display:flex;flex-direction:column;gap:5px}.settings-row strong{font-size:11px}.settings-row small{color:var(--text-dim);font-size:9px}.state-tag{color:var(--text-dim);font-size:8px;font-weight:900;letter-spacing:.08em}.error{padding:10px 12px;border:1px solid rgb(218 92 65 / .3);border-radius:10px;color:#e58b77;background:rgb(218 92 65 / .08);font-size:11px}
+  @media(max-width:1050px){.dashboard{grid-template-columns:155px minmax(0,1fr)}.appearance-card{grid-column:2;grid-row:2}.wide-panel{grid-column:2}}@media(max-width:680px){.dashboard{grid-template-columns:1fr}.profile-nav{display:grid;grid-template-columns:repeat(2,1fr)}.profile-nav .nav-label,.nav-rule{grid-column:1/-1}.appearance-card,.wide-panel{grid-column:1;grid-row:auto}.appearance-layout{grid-template-columns:1fr}.large-skin{min-height:190px}.page-head{align-items:flex-start;flex-direction:column}}
 </style>

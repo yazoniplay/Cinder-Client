@@ -65,7 +65,8 @@ pub async fn search_modrinth(query: &str, minecraft_version: &str) -> Result<Vec
     }
 
     let mut url = reqwest::Url::parse(&format!("{API}/search")).expect("static Modrinth URL");
-    let facets = serde_json::json!([["project_type:mod"], ["versions:{minecraft_version}"], ["categories:fabric"]]);
+    let version_facet = format!("versions:{minecraft_version}");
+    let facets = serde_json::json!([["project_type:mod"], [version_facet], ["categories:fabric"]]);
     url.query_pairs_mut()
         .append_pair("query", query)
         .append_pair("facets", &facets.to_string())

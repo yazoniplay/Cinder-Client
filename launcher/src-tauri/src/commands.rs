@@ -64,3 +64,19 @@ pub fn remove_instance_mod(app: AppHandle, instance_id: String, file_name: Strin
     let store = store(&app)?;
     cinder_core::remove_mod(store.root(), &instance_id, &file_name).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn search_modrinth_mods(query: String, minecraft_version: String) -> Result<Vec<cinder_core::ModrinthHit>, String> {
+    cinder_core::search_modrinth(&query, &minecraft_version).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn install_modrinth_mod(
+    app: AppHandle,
+    instance_id: String,
+    version_id: String,
+) -> Result<String, String> {
+    let store = store(&app)?;
+    cinder_core::install_modrinth_version(store.root(), &instance_id, &version_id)
+        .await.map_err(|e| e.to_string())
+}

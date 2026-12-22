@@ -1,9 +1,9 @@
 <script lang="ts">
   import { openUrl } from '@tauri-apps/plugin-opener';
   import FluentIcon from '../FluentIcon.svelte';
-  import { app, desktop } from '../state.svelte';
+  import { app, desktop, launchMinecraftInstance } from '../state.svelte';
 
-  const instance = $derived(app.instances[0]);
+  const instance = $derived(app.instances.find((item) => item.id === app.selectedInstanceId) ?? app.instances[0]);
   const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
 
   function open(url: string) {
@@ -39,10 +39,14 @@
           <span><FluentIcon name="puzzle" size={13}/> JAVA EDITION</span>
         </div>
         <div class="actions">
-          <button type="button" class="launch" disabled title="Game launching is not implemented yet"><FluentIcon name="play" size={15}/> LAUNCH GAME <span class="launch-version">1.21.4</span></button>
+          {#if instance && app.installedInstanceIds.includes(instance.id)}
+            <button type="button" class="launch" disabled={!app.account || app.launchingInstanceId === instance.id} onclick={() => launchMinecraftInstance(instance.id)}><FluentIcon name="play" size={15}/> {app.launchingInstanceId === instance.id ? 'STARTING…' : 'LAUNCH GAME'} <span class="launch-version">{instance.mc_version}</span></button>
+          {:else}
+            <button type="button" class="launch" onclick={() => (app.page = 'instances')}><FluentIcon name="download" size={15}/> INSTALL GAME <span class="launch-version">{instance?.mc_version ?? '1.21.4'}</span></button>
+          {/if}
           <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> INSTANCES</button>
         </div>
-        <small class="launch-note">Game launching is coming soon.</small>
+        <small class="launch-note">{!app.account ? "Add an offline player account to launch." : instance && app.installedInstanceIds.includes(instance.id) ? "Ready to play." : "Install your selected instance to get started."}</small>
       </div>
     </section>
 

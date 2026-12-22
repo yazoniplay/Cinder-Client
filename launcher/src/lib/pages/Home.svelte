@@ -103,7 +103,7 @@
   .feature-meta span { display:flex; align-items:center; gap:5px; }
   .actions { display:flex; align-items:center; gap:8px; margin-top:17px; }
   .launch,.secondary { height:34px; display:flex; align-items:center; gap:8px; padding:0 13px; border-radius:7px; font-size:9px; font-weight:900; letter-spacing:.06em; }
-  .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:.72; cursor:not-allowed; }
+  .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:1; cursor:pointer; transition:background .16s ease,transform .16s ease; }\n  .launch:hover:not(:disabled) { background:#bd5a2c; transform:translateY(-1px); }\n  .launch:disabled { opacity:.55; cursor:not-allowed; }
   .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
   .secondary { border:1px solid rgb(255 255 255 / .14); background:rgb(255 255 255 / .07); color:#eee; cursor:pointer; transition:background .16s ease; }
   .secondary:hover { background:rgb(255 255 255 / .13); }

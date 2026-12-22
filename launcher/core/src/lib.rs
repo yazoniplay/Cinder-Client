@@ -9,6 +9,7 @@ pub mod launch;
 pub mod manifest;
 pub mod mods;
 pub mod modrinth;
+pub mod settings;
 pub mod version;
 
 pub use accounts::{offline_account, Account, AccountError};
@@ -21,4 +22,5 @@ pub use launch::{build_command, LaunchAccount, LaunchContext};
 pub use manifest::{Error as ManifestError, Manifest, VersionRef};
 pub use mods::{list_mods, remove_mod, set_mod_enabled, ModEntry, ModError};
 pub use modrinth::{install_modrinth_project, search_modrinth, ModrinthError, ModrinthHit};
+pub use settings::{load_settings, save_settings, LauncherSettings, SettingsError};
 pub use version::{resolve_libraries, Arch, AssetIndexRef, JavaVersion, Library, Os, VersionArguments, VersionJson};

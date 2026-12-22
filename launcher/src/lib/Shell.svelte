@@ -39,10 +39,7 @@
 </div>
 
 <style>
-  .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: var(--bg) url('/background.jpg') center / cover no-repeat; }
-  .shell::before { content: ''; position: absolute; z-index: 0; inset: -8%; pointer-events: none; background: radial-gradient(ellipse at 76% 32%, rgb(255 94 25 / .19), transparent 34%), radial-gradient(ellipse at 24% 84%, rgb(155 63 20 / .13), transparent 38%); filter: blur(26px); }
-  .shell::after { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .025) 49%, transparent 62%); background-size: 220% 100%; animation: shell-light-pass 18s ease-in-out infinite; }
-  @keyframes shell-light-pass { 0%,35% { background-position: 180% 0; } 75%,100% { background-position: -40% 0; } }
+  .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 78% 28%, rgb(255 94 25 / .10), transparent 38%), radial-gradient(ellipse at 18% 82%, rgb(155 63 20 / .08), transparent 42%), var(--bg); }
   .rail, main { position: relative; z-index: 1; }
   main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; background: linear-gradient(90deg, rgb(16 14 15 / 0.92), rgb(16 14 15 / 0.74) 55%, rgb(16 14 15 / 0.55)); }
   header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }

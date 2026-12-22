@@ -30,7 +30,7 @@
       aria-current={active === 'account' ? 'page' : undefined}
       onclick={() => onselect('account')}
     >
-      <FluentIcon name="person" size={18} />
+      <FluentIcon name="person" size={22} />
     </button>
     <nav aria-label="Main navigation">
       {#each entries as entry (entry.id)}
@@ -42,7 +42,7 @@
           title={entry.label}
           onclick={() => onselect(entry.id)}
         >
-          <FluentIcon name={entry.icon} size={18} />
+          <FluentIcon name={entry.icon} size={22} />
         </button>
       {/each}
     </nav>
@@ -51,27 +51,23 @@
   <div class="foot">
     {#if signedIn}
       <button type="button" class="round solo" aria-label="Sign out" title="Sign out" onclick={onsignout}>
-        <FluentIcon name="signout" size={18} />
+        <FluentIcon name="signout" size={20} />
       </button>
     {/if}
   </div>
 </aside>
 
 <style>
-  .rail { width: 76px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 0; background: rgb(12 11 12 / 0.72); }
-  .logo { height: 40px; display: grid; place-items: center; transition: transform 350ms var(--motion-spring); }
-  :global(:root[data-low-end='false']) .logo { animation: cinder-float 5s ease-in-out infinite; }
-  .logo:hover { transform: rotate(-9deg) scale(1.16); filter: drop-shadow(0 0 12px rgb(255 106 31 / .35)); }
-  .middle { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  nav { transform-origin: center; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 999px; background: var(--pill); }
-  .round { transition: color 180ms ease, background 180ms ease, transform 240ms var(--motion-spring), box-shadow 240ms ease; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #8d8784; cursor: pointer; }
-  .solo { background: var(--pill); }
-  .round:hover { color: var(--text); transform: scale(1.12); background: rgb(255 255 255 / .06); }
-  .round:active { transform: scale(.9); }
-  .round.active { color: var(--ember); background: rgb(255 106 31 / .1); box-shadow: inset 0 0 0 1px rgb(255 106 31 / .12); }
-  .round svg { transition: transform 260ms var(--motion-spring); }
-  .round:hover svg { transform: scale(1.12) rotate(-5deg); }
-  .round.active svg { filter: drop-shadow(0 0 5px rgb(255 106 31 / .28)); }
-  .foot { min-height: 40px; }
-  .foot .round { animation: cinder-rise 380ms var(--motion-spring) both; }
+  .rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0 20px;background:#111214;border-right:1px solid rgb(255 255 255 / .035)}
+  .logo{height:42px;display:grid;place-items:center}
+  .middle{display:flex;flex-direction:column;align-items:center;gap:18px}
+  nav{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;padding:7px 0;border-radius:32px;background:#1b1d20}
+  .round{width:50px;height:50px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#a1a3a8;cursor:pointer;transition:background .14s ease,color .14s ease}
+  .solo{width:56px;height:56px;background:#1b1d20;color:#a1a3a8}
+  .round:hover{background:#282a2e;color:#f2f2f3}
+  .round:active{background:#303237}
+  .round.active{background:transparent;color:var(--ember)}
+  .round :global(svg){display:block}
+  .foot{min-height:40px}
+  @media(max-height:560px){.rail{padding-block:10px}.middle{gap:9px}nav{padding-block:4px}.round{width:44px;height:44px}}
 </style>

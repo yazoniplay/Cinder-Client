@@ -173,3 +173,10 @@ export function saveLauncherSettings(settings: LauncherSettings) {
     app.settings = settings;
   });
 }
+
+export function createFabricInstance(name: string) {
+  return run(async () => {
+    const created = await invoke<Instance>('create_fabric_instance', { name });
+    app.instances = [...app.instances, created];
+  });
+}

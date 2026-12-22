@@ -1,7 +1,7 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
-  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod, searchInstanceMods, installModrinthMod, createFabricInstance } from '../state.svelte';
+  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod, searchInstanceMods, installModrinthMod, createFabricInstance, installMinecraftInstance, launchMinecraftInstance } from '../state.svelte';
 
   let name = $state('');
   let confirming = $state('');
@@ -121,6 +121,12 @@
 
         <div class="instance-actions">
           <button type="button" class:chosen={app.selectedInstanceId === instance.id} class="select-button" onclick={() => selectInstance(instance.id)}>{app.selectedInstanceId === instance.id ? 'SELECTED' : 'SELECT'}</button>
+          {#if app.installedInstanceIds.includes(instance.id)}
+            <button type="button" class="select-button chosen" disabled={app.launchingInstanceId === instance.id} onclick={() => launchMinecraftInstance(instance.id)}>{app.launchingInstanceId === instance.id ? 'STARTING…' : 'PLAY'}</button>
+            <button type="button" class="select-button" disabled={app.installingInstanceId === instance.id} onclick={() => installMinecraftInstance(instance.id)}>{app.installingInstanceId === instance.id ? 'REPAIRING…' : 'REPAIR'}</button>
+          {:else}
+            <button type="button" class="select-button chosen" disabled={app.installingInstanceId === instance.id} onclick={() => installMinecraftInstance(instance.id)}>{app.installingInstanceId === instance.id ? 'INSTALLING…' : 'INSTALL'}</button>
+          {/if}
           <button type="button" class="select-button" onclick={() => toggleMods(instance.id)}>MODS</button>
           <button type="button" class="manage-button" title="Duplicate instance" aria-label="Duplicate {instance.name}" onclick={() => duplicateInstance(instance.id, `${instance.name} Copy`)}><FluentIcon name="copy" size={16} /></button>
           {#if editing === instance.id}

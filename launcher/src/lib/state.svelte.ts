@@ -40,7 +40,8 @@ export const app = $state({
   account: null as Account | null,
   instances: [] as Instance[],
   motion: false,
-  error: ''
+  error: '',
+  selectedInstanceId: read('cinder.selectedInstance') ?? ''
 });
 
 export const desktop = isTauri();
@@ -90,6 +91,25 @@ export function createInstance(name: string) {
     const created = await invoke<Instance>('create_instance', { name });
     app.instances = [...app.instances, created];
   });
+}
+
+export function renameInstance(id: string, name: string) {
+  return run(async () => {
+    const updated = await invoke<Instance>('rename_instance', { id, name });
+    app.instances = app.instances.map((item) => item.id === id ? updated : item);
+  });
+}
+
+export function duplicateInstance(id: string, name: string) {
+  return run(async () => {
+    const created = await invoke<Instance>('duplicate_instance', { id, name });
+    app.instances = [...app.instances, created];
+  });
+}
+
+export function selectInstance(id: string) {
+  app.selectedInstanceId = id;
+  write('cinder.selectedInstance', id);
 }
 
 export function deleteInstance(id: string) {

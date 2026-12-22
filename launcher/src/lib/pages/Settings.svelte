@@ -1,19 +1,52 @@
 <script lang="ts">
-  import { app, setMotion } from '../state.svelte';
+  import { app, setMotion, saveLauncherSettings } from '../state.svelte';
   import { fly } from 'svelte/transition';
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    saveLauncherSettings({ ...app.settings });
+  }
 </script>
 
-<h2 in:fly={{ y: 10, duration: app.motion ? 340 : 0 }}>Settings</h2>
-<label in:fly={{ y: 12, delay: app.motion ? 90 : 0, duration: app.motion ? 360 : 0 }}>
-  <input type="checkbox" checked={app.motion} onchange={(e) => setMotion(e.currentTarget.checked)} />
-  <span><strong>Animations</strong><small>Leave off on older computers.</small></span>
-</label>
+<header in:fly={{ y: 8, duration: app.motion ? 240 : 0 }}>
+  <p class="eyebrow">CINDER CONFIGURATION</p>
+  <h2>Settings</h2>
+  <p class="intro">Keep the launcher lean and tune Minecraft's resource limits.</p>
+</header>
+
+{#if app.error}<p class="error" role="alert">{app.error}</p>{/if}
+
+<form class="settings" onsubmit={save}>
+  <section class="setting-row">
+    <div><strong>Memory allocation</strong><small>Maximum RAM Minecraft may use. 1024 MB is the conservative default for older PCs.</small></div>
+    <label class="memory"><input type="number" min="512" max="4096" step="256" bind:value={app.settings.memory_mb} /> <span>MB</span></label>
+  </section>
+  <section class="setting-row">
+    <div><strong>Java executable</strong><small>Leave blank to let Cinder manage the required Java runtime automatically.</small></div>
+    <input class="java-path" value={app.settings.java_path ?? ''} placeholder="Automatic Java runtime" spellcheck="false" oninput={(event) => app.settings.java_path = event.currentTarget.value || null} />
+  </section>
+  <section class="setting-row">
+    <div><strong>Animations</strong><small>Disable interface motion on older computers to reduce rendering work.</small></div>
+    <input class="toggle" type="checkbox" checked={app.motion} onchange={(event) => setMotion(event.currentTarget.checked)} />
+  </section>
+  <div class="footer"><span>Settings are stored locally on this PC.</span><button class="pill primary" type="submit">SAVE SETTINGS</button></div>
+</form>
 
 <style>
-  label { display: flex; gap: 14px; align-items: center; cursor: pointer; }
-  label span { display: flex; flex-direction: column; }
-  small { color: var(--text-dim); font-size: 13px; }
-  input { width: 20px; height: 20px; accent-color: var(--ember); cursor: pointer; transition: transform 220ms var(--motion-spring), filter 220ms ease; }
-  input:hover { transform: scale(1.12); filter: drop-shadow(0 0 5px rgb(255 106 31 / .38)); }
-  input:active { transform: scale(.92); }
+  header { margin:8px 0 25px; }
+  .eyebrow { margin:0 0 6px; color:var(--ember); font-size:10px; font-weight:800; letter-spacing:.15em; }
+  h2 { margin:0; font-size:34px; letter-spacing:-.04em; }
+  .intro { margin:6px 0 0; color:var(--text-dim); font-size:13px; }
+  .settings { max-width:760px; border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:0 18px; }
+  .setting-row { display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:84px; border-bottom:1px solid var(--line); }
+  .setting-row > div { display:flex; flex-direction:column; gap:5px; }
+  strong { font-size:13px; }
+  small { max-width:440px; color:var(--text-dim); font-size:11px; line-height:1.5; }
+  .memory { display:flex; align-items:center; gap:7px; color:var(--text-dim); font-size:11px; }
+  input[type="number"],.java-path { width:190px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:9px; color:var(--text); background:rgb(0 0 0 / .18); font:inherit; font-size:12px; }
+  .java-path { width:270px; }
+  .toggle { width:18px; height:18px; accent-color:var(--ember); }
+  .footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 0; }
+  .footer span { color:var(--text-dim); font-size:10px; }
+  @media (max-width:680px) { .setting-row { align-items:flex-start; flex-direction:column; justify-content:center; gap:10px; padding:14px 0; } .java-path { width:100%; } .footer { align-items:flex-start; flex-direction:column; } }
 </style>

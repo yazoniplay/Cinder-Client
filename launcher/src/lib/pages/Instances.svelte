@@ -1,7 +1,7 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
-  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod, searchInstanceMods, installModrinthMod } from '../state.svelte';
+  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod, searchInstanceMods, installModrinthMod, createFabricInstance } from '../state.svelte';
 
   let name = $state('');
   let confirming = $state('');
@@ -9,10 +9,12 @@
   let editName = $state('');
   let managingMods = $state('');
   let modQuery = $state('');
+  let loader = $state('vanilla');
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    await createInstance(name);
+    if (loader === 'fabric') await createFabricInstance(name);
+    else await createInstance(name);
     if (!app.error) name = '';
   }
 
@@ -69,6 +71,7 @@
     <span>Create a separate Minecraft setup</span>
   </div>
   <input bind:value={name} placeholder="Enter instance name..." aria-label="Instance name" />
+  <select bind:value={loader} aria-label="Instance loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric (latest stable)</option></select>
   <button type="submit" class="pill primary create-button" disabled={!name.trim()}>
     CREATE <FluentIcon name="chevron" size={15} />
   </button>
@@ -196,7 +199,8 @@
   .create-copy { display:flex; flex-direction:column; min-width:140px; gap:2px; }
   .create-copy strong { font-size:13px; }
   .create-copy span { color:var(--text-dim); font-size:10px; }
-  input { flex:1; min-width:80px; padding:10px 12px; color:var(--text); background:rgb(0 0 0 / .15); border:1px solid var(--line); border-radius:12px; outline:0; font:inherit; font-size:12px; }
+  input,select { flex:1; min-width:80px; padding:10px 12px; color:var(--text); background:rgb(0 0 0 / .15); border:1px solid var(--line); border-radius:12px; outline:0; font:inherit; font-size:12px; }
+  select { min-width:125px; padding:10px; color:var(--text); background:#211d1b; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:12px; }
   input::placeholder { color:var(--text-dim); }
   input:focus { border-color:rgb(255 106 31 / .5); box-shadow:0 0 0 3px rgb(255 106 31 / .09); }
   .create-button { min-height:42px; border-radius:12px; padding:0 17px; }

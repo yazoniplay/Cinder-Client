@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import Play from '@lucide/svelte/icons/play';
   import Settings from '@lucide/svelte/icons/settings';
@@ -6,30 +7,50 @@
   import { app, desktop } from '../state.svelte';
 
   const instance = $derived(app.instances[0]);
-  let rotation = $state(-18);
-  let dragging = $state(false);
-  let pointerX = 0;
+  let canvas: HTMLCanvasElement;
+  let viewer: any;
+  let loadError = $state(false);
 
   function open(url: string) {
     if (desktop) openUrl(url);
     else window.open(url, '_blank', 'noreferrer');
   }
 
-  function beginDrag(event: PointerEvent) {
-    dragging = true;
-    pointerX = event.clientX;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  }
-
-  function drag(event: PointerEvent) {
-    if (!dragging) return;
-    rotation += (event.clientX - pointerX) * 0.75;
-    pointerX = event.clientX;
-  }
-
-  function endDrag() {
-    dragging = false;
-  }
+  onMount(() => {
+    let disposed = false;
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/skinview3d@3.4.1/bundles/skinview3d.bundle.js';
+    script.async = true;
+    script.onload = () => {
+      if (disposed || !canvas) return;
+      try {
+        const skinview3d = (window as any).skinview3d;
+        if (!skinview3d) throw new Error('Skin renderer did not load');
+        viewer = new skinview3d.SkinViewer({
+          canvas,
+          width: 360,
+          height: 440,
+          skin: 'https://mc-heads.net/skin/8667ba71b85a4004af54457a9734eed7'
+        });
+        viewer.controls.enableRotate = true;
+        viewer.controls.enableZoom = false;
+        viewer.controls.enablePan = false;
+        viewer.autoRotate = true;
+        viewer.autoRotateSpeed = 0.65;
+        viewer.animation = new skinview3d.IdleAnimation();
+        viewer.zoom = 0.9;
+      } catch {
+        loadError = true;
+      }
+    };
+    script.onerror = () => { loadError = true; };
+    document.head.appendChild(script);
+    return () => {
+      disposed = true;
+      viewer?.dispose();
+      script.remove();
+    };
+  });
 </script>
 
 <div class="home">
@@ -50,34 +71,13 @@
     </div>
   </div>
 
-  <div
-    class:dragging
-    class="skin-stage"
-    role="img"
-    aria-label="Rotatable preview of the default Minecraft Steve skin"
-    onpointerdown={beginDrag}
-    onpointermove={drag}
-    onpointerup={endDrag}
-    onpointercancel={endDrag}
-  >
-    <div class="player-tag">Steve</div>
+  <div class="skin-stage">
+    <div class="player-tag">{app.account?.name ?? 'Steve'}</div>
+    <canvas bind:this={canvas} aria-label="Interactive 3D preview of the default Minecraft Steve skin"></canvas>
+    {#if loadError}
+      <div class="skin-error">Skin preview couldn't load. Check your internet connection.</div>
+    {/if}
     <div class="skin-shadow"></div>
-    <div class="steve" style={`--rotation: ${rotation}deg`}>
-      <div class="head">
-        <div class="hair-cap"></div>
-        <div class="face">
-          <i class="eye left"></i><i class="eye right"></i><i class="nose"></i>
-          <i class="beard"></i>
-        </div>
-      </div>
-      <div class="torso">
-        <div class="shirt-neck"></div>
-      </div>
-      <div class="arm left-arm"><span class="hand"></span></div>
-      <div class="arm right-arm"><span class="hand"></span></div>
-      <div class="leg left-leg"></div>
-      <div class="leg right-leg"></div>
-    </div>
     <span class="drag-hint">DRAG TO ROTATE</span>
   </div>
 </div>
@@ -101,95 +101,41 @@
   .actions { display: flex; gap: 10px; margin-top: 32px; }
   footer { display: flex; justify-content: space-between; margin: 0 -40px; }
   .links { display: flex; gap: 8px; }
-
   .skin-stage {
-    position: absolute;
-    z-index: 1;
-    top: 3%; right: 0; bottom: 1%; width: min(48%, 470px);
-    display: flex; align-items: center; justify-content: center;
-    perspective: 900px; cursor: grab; touch-action: pan-y; user-select: none;
+    position: absolute; z-index: 1; top: 1%; right: 0; bottom: 0;
+    width: min(48%, 470px); display: flex; align-items: center; justify-content: center;
+    cursor: grab; user-select: none;
   }
-  .skin-stage.dragging { cursor: grabbing; }
+  .skin-stage canvas { position: relative; z-index: 2; width: min(100%, 390px); height: min(100%, 440px); object-fit: contain; }
   .player-tag {
-    position: absolute; z-index: 4; top: 10%; left: 50%;
-    transform: translateX(-50%);
-    padding: 9px 13px; border-radius: 9px;
-    background: #bcbcbc; color: #fff;
+    position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
+    padding: 9px 13px; border-radius: 9px; background: #bcbcbc; color: #fff;
     font-size: 19px; font-weight: 500; letter-spacing: -.02em;
-    box-shadow: 0 5px 20px #0005;
-    white-space: nowrap;
+    box-shadow: 0 5px 20px #0005; white-space: nowrap; pointer-events: none;
   }
   .player-tag::after {
-    content: ''; position: absolute; left: 50%; bottom: -7px;
-    width: 14px; height: 14px; background: inherit;
-    transform: translateX(-50%) rotate(45deg); border-radius: 2px;
+    content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px;
+    background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
   }
-  .steve {
-    position: relative; width: 190px; height: 330px;
-    transform-style: preserve-3d;
-    transform: rotateY(var(--rotation)) rotateX(-3deg);
-    transition: filter .2s ease;
-    filter: drop-shadow(18px 24px 12px #0005);
-    animation: steve-float 4s ease-in-out infinite;
-  }
-  .dragging .steve { animation: none; }
-  .head {
-    position: absolute; z-index: 5; top: 0; left: 57px;
-    width: 76px; height: 76px;
-    background: linear-gradient(90deg,#9b6749 0 8%,#bd8763 8% 92%,#805039 92%);
-    border: 3px solid #553a2d; box-sizing: border-box;
-    box-shadow: inset -8px 0 #80533d, inset 0 -7px #996448;
-  }
-  .face { position: absolute; inset: 14px 5px 7px; background: #bd8965; }
-  .face .eye { position:absolute; top:22px; width:12px; height:8px; background:#fff; }
-  .face .eye::after { content:''; position:absolute; right:0; top:0; width:5px; height:8px; background:#3a7180; }
-  .face .left { left:7px; }.face .right { right:7px; }
-  .nose { position:absolute; top:31px; left:30px; width:10px; height:10px; background:#a96e50; }
-  .beard { position:absolute; left:12px; right:12px; bottom:0; height:12px; background:#79503d; }
-  .hair-cap { position:absolute; z-index:2; top:0; left:0; right:0; height:18px; background:#503529; border-bottom:5px solid #67422f; }
-  .torso {
-    position:absolute; top:79px; left:42px; width:106px; height:112px;
-    background: linear-gradient(90deg,#245a9a 0 9%,#3978b8 9% 91%,#214e83 91%);
-    border:3px solid #244c76; box-sizing:border-box;
-    box-shadow: inset 0 -9px #2d639e;
-  }
-  .shirt-neck { position:absolute; top:0; left:31px; width:38px; height:12px; background:#a87858; }
-  .arm {
-    position:absolute; top:82px; width:35px; height:108px;
-    background:linear-gradient(90deg,#a87555 0 12%,#bd8965 12% 85%,#80543e 85%);
-    border:3px solid #654532; box-sizing:border-box;
-  }
-  .left-arm { left:5px; transform:rotate(3deg); transform-origin:top center; }
-  .right-arm { right:5px; transform:rotate(-3deg); transform-origin:top center; }
-  .hand { position:absolute; bottom:0; left:0; right:0; height:25px; background:#bd8965; border-top:3px solid #8a5d44; }
-  .leg {
-    position:absolute; top:193px; width:48px; height:125px;
-    background:linear-gradient(90deg,#263d65 0 12%,#344e7b 12% 88%,#1e3152 88%);
-    border:3px solid #1d2e4a; box-sizing:border-box;
-  }
-  .left-leg { left:42px; }.right-leg { right:42px; }
-  .leg::after { content:''; position:absolute; bottom:0; left:-3px; right:-3px; height:19px; background:#4a392e; border-top:4px solid #594638; }
   .skin-shadow {
-    position:absolute; bottom:8%; left:50%; width:230px; height:34px;
-    transform:translateX(-50%) rotateX(68deg);
-    background:radial-gradient(ellipse,#d8dce2a8 0%,#aeb4c34d 43%,transparent 72%);
-    filter:blur(5px);
+    position: absolute; bottom: 8%; left: 50%; width: 230px; height: 34px;
+    transform: translateX(-50%); background: radial-gradient(ellipse,#d8dce2a8 0%,#aeb4c34d 43%,transparent 72%);
+    filter: blur(5px); pointer-events: none;
   }
   .drag-hint {
-    position:absolute; bottom:3%; left:50%; transform:translateX(-50%);
-    color:#ffffff70; font-size:9px; font-weight:700; letter-spacing:.14em;
-    opacity:0; transition:opacity .2s ease; white-space:nowrap;
+    position: absolute; z-index: 3; bottom: 3%; left: 50%; transform: translateX(-50%);
+    color: #ffffff70; font-size: 9px; font-weight: 700; letter-spacing: .14em;
+    opacity: 0; transition: opacity .2s ease; white-space: nowrap; pointer-events:none;
   }
-  .skin-stage:hover .drag-hint { opacity:1; }
-  @keyframes steve-float { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
-
-  @media (max-width: 760px) {
+  .skin-stage:hover .drag-hint { opacity: 1; }
+  .skin-error { position:absolute; z-index:5; bottom:0; color:#fff9; font-size:10px; text-align:center; }
+  @media (max-width:760px) {
     .skin-stage { right:-28px; width:48%; opacity:.88; }
-    .steve { transform:scale(.8) rotateY(var(--rotation)); }
+    .skin-stage canvas { transform:scale(.8); }
     .player-tag { font-size:15px; }
     .hero { max-width:52%; }
     h1 { font-size:52px; }
     footer { margin-left:-24px; margin-right:-24px; }
   }
-  @media (prefers-reduced-motion: reduce) { .steve { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .skin-stage :global(canvas) { animation:none; } }
 </style>

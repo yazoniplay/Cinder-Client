@@ -23,7 +23,7 @@
   <div class="topline">
     <div class="quick-links">
       <span class="status-dot"></span>
-      <span>CINDER CLIENT</span>
+      <span>CINDER</span>
       <span class="separator">/</span>
       <span class="muted">MINECRAFT JAVA</span>
     </div>
@@ -38,9 +38,9 @@
       <div class="feature-art"></div>
       <div class="feature-shade"></div>
       <div class="feature-copy">
-        <span class="eyebrow"><span class="live-dot"></span> YOUR MINECRAFT, REFINED</span>
+        <span class="eyebrow"><span class="live-dot"></span> MINECRAFT JAVA EDITION</span>
         <h1>Minecraft <span>1.21.4</span></h1>
-        <p>A cleaner way to manage your Minecraft experience. Your instances, your setup, all in one place.</p>
+        <p>Launch Minecraft and manage your installations.</p>
         <div class="feature-meta">
           <span><FluentIcon name="server" size={13}/> {app.instances.length} INSTANCE{app.instances.length === 1 ? '' : 'S'}</span>
           <span><FluentIcon name="puzzle" size={13}/> JAVA EDITION</span>
@@ -77,11 +77,11 @@
   </div>
 
   <section class="updates">
-    <div class="section-heading"><div><span class="eyebrow">WHAT'S HAPPENING</span><h2>Discover Cinder</h2></div><span class="section-caption">LATEST &amp; UPDATES</span></div>
+    <div class="section-heading"><div><span class="eyebrow"></span><h2>More</h2></div><span class="section-caption"></span></div>
     <div class="cards">
       <button class="news-card release" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
         <div class="card-art"><div class="release-mark"><FluentIcon name="play" size={25}/></div><span class="art-label">CINDER CLIENT</span></div>
-        <div class="card-copy"><div><b>Meet Cinder</b><span>Built for your Minecraft setup.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+        <div class="card-copy"><div><b>Cinder on GitHub</b><span>Source code and project updates.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
       </button>
       <button class="news-card setups" type="button" onclick={() => (app.page = 'instances')}>
         <div class="card-art"><div class="stack-cubes"><i></i><i></i><i></i></div><span class="art-label">YOUR SETUPS</span></div>
@@ -89,7 +89,7 @@
       </button>
       <button class="news-card community" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
         <div class="card-art"><div class="community-mark"><FluentIcon name="globe" size={27}/></div><span class="art-label">STAY IN THE LOOP</span></div>
-        <div class="card-copy"><div><b>Follow development</b><span>See what's being worked on.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+        <div class="card-copy"><div><b>Project updates</b><span>Releases and development.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
       </button>
     </div>
   </section>
@@ -107,7 +107,7 @@
   .feature,.profile,.news-card { border:1px solid rgb(255 255 255 / .085); border-radius:15px; overflow:hidden; background:rgb(18 17 18 / .86); }
   .feature { min-height:260px; position:relative; isolation:isolate; display:flex; align-items:center; }
   .feature-art { position:absolute; inset:0; z-index:-2; background-image:url('/background.jpg'); background-size:cover; background-position:center 43%; opacity:.72; }
-  .feature-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(13,12,13,.97) 0%,rgba(13,12,13,.88) 43%,rgba(13,12,13,.25) 100%),linear-gradient(0deg,rgba(13,12,13,.55),transparent 60%); }
+  .feature-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(13,14,16,.96) 0%,rgba(13,14,16,.84) 48%,rgba(13,14,16,.28) 100%); }
   .feature-copy { width:min(440px,76%); padding:25px 28px; }
   .eyebrow { display:flex; align-items:center; gap:7px; color:#d5a58d; font-size:9px; font-weight:800; letter-spacing:.15em; }
   h1 { margin:13px 0 9px; color:#fff; font-size:clamp(24px,3vw,34px); line-height:1.08; letter-spacing:-.045em; }
@@ -127,7 +127,7 @@
   .secondary { border:1px solid rgb(255 255 255 / .14); background:rgb(255 255 255 / .07); color:#eee; cursor:pointer; transition:background .16s ease; }
   .secondary:hover { background:rgb(255 255 255 / .13); }
   .launch-note { display:block; margin-top:7px; color:#8d8580; font-size:8px; }
-  .profile { display:flex; flex-direction:column; align-items:center; padding:13px 12px 10px; background:linear-gradient(160deg,rgba(38,31,29,.95),rgba(17,16,17,.96)); }
+  .profile { display:flex; flex-direction:column; align-items:center; padding:13px 12px 10px; background:#18191c; }
   .profile-head { width:100%; display:flex; justify-content:space-between; align-items:center; color:#918984; font-size:8px; font-weight:900; letter-spacing:.1em; }
   .profile-status { display:flex; align-items:center; gap:4px; color:#c7a18e; font-size:7px; }
   .profile-status i { width:5px; height:5px; border-radius:50%; background:var(--ember); }
@@ -147,9 +147,9 @@
   .news-card { min-width:0; padding:0; text-align:left; color:inherit; cursor:pointer; transition:border-color .16s ease,background .16s ease; }
   .news-card:hover { border-color:rgb(255 106 31 / .4); background:#201b19; }
   .card-art { height:83px; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .release .card-art { background:radial-gradient(ellipse at 50% 30%,#794126 0%,#30201b 43%,#181516 100%); }
-  .setups .card-art { background:radial-gradient(ellipse at 50% 30%,#5d4637 0%,#29211d 48%,#171516 100%); }
-  .community .card-art { background:radial-gradient(ellipse at 50% 30%,#65402e 0%,#2c201c 48%,#171516 100%); }
+  .release .card-art { background:#202124; }
+  .setups .card-art { background:#202124; }
+  .community .card-art { background:#202124; }
   .art-label { position:absolute; bottom:9px; right:11px; color:rgb(255 255 255 / .55); font-size:7px; font-weight:900; letter-spacing:.17em; }
   .release-mark,.community-mark { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgb(255 185 144 / .4); border-radius:12px; color:#f4a477; background:rgb(255 106 31 / .12); box-shadow:0 8px 24px #0005; }
   .stack-cubes { position:relative; width:50px; height:42px; }

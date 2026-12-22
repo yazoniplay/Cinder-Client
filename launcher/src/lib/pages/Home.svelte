@@ -1,9 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
-  import Play from '@lucide/svelte/icons/play';
-  import Settings from '@lucide/svelte/icons/settings';
-  import List from '@lucide/svelte/icons/list';
+  import FluentIcon from '../FluentIcon.svelte';
   import { app, desktop } from '../state.svelte';
 
   const instance = $derived(app.instances[0]);
@@ -68,10 +66,10 @@
     </p>
     <div class="actions">
       <button type="button" class="pill primary" disabled title="Launching the game is not built yet">
-        <Play size={15} fill="currentColor" /> PLAY
+        <FluentIcon name="play" size={16} /> PLAY
       </button>
       <button type="button" class="pill" onclick={() => (app.page = 'instances')}>
-        <Settings size={15} /> CONFIGURE
+        <FluentIcon name="sliders" size={16} /> CONFIGURE
       </button>
     </div>
   </div>
@@ -89,7 +87,7 @@
 
 <footer>
   <button type="button" class="pill" disabled title="The mod list arrives with the mod manager">
-    <List size={15} /> MOD LIST (SOON)
+    <FluentIcon name="list" size={16} /> MOD LIST (SOON)
   </button>
   <div class="links">
     <button type="button" class="pill" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>GITHUB</button>

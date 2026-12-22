@@ -30,8 +30,8 @@
         if (!skinview3d) throw new Error('Skin renderer did not load');
         viewer = new skinview3d.SkinViewer({
           canvas,
-          width: 360,
-          height: 440,
+          width: 220,
+          height: 280,
           renderPaused: true,
           skin: 'https://mc-heads.net/skin/8667ba71b85a4004af54457a9734eed7'
         });
@@ -40,7 +40,7 @@
         viewer.controls.enablePan = false;
         viewer.autoRotate = false;
         viewer.animation = null;
-        viewer.zoom = 0.9;
+        viewer.zoom = 0.82;
         viewer.render();
       } catch {
         loadError = true;
@@ -119,31 +119,29 @@
   .skin-stage::before {
     content: ''; position: absolute; z-index: 0; width: 82%; aspect-ratio: 1;
     border-radius: 50%; border: 1px solid rgb(255 255 255 / .06);
-    background: radial-gradient(circle, rgb(255 106 31 / .13), rgb(255 106 31 / .035) 42%, transparent 70%);
-    box-shadow: 0 0 80px rgb(255 88 20 / .08), inset 0 0 60px rgb(255 255 255 / .025);
-    animation: cinder-orbit-breathe 7s ease-in-out infinite;
+    background: radial-gradient(circle, rgb(255 106 31 / .10), rgb(255 106 31 / .025) 42%, transparent 70%);
+    border-color: rgb(255 255 255 / .035);
     pointer-events: none;
   }
   .skin-stage::after {
     content: ''; position: absolute; z-index: 0; left: 18%; right: 18%; bottom: 12%;
     height: 22%; border-radius: 50%;
     background: radial-gradient(ellipse, rgb(255 103 34 / .18), transparent 70%);
-    filter: blur(24px); animation: cinder-ground-pulse 4.5s ease-in-out infinite;
+    filter: none; opacity: .45;
     pointer-events: none;
   }
   .skin-stage canvas {
     position: relative; z-index: 2; width: min(100%, 390px); height: min(100%, 440px);
     object-fit: contain; filter: drop-shadow(0 18px 26px rgb(0 0 0 / .34));
     translate: 0 0;
-    animation: cinder-character-arrive 1.1s 180ms var(--motion-spring) both, cinder-character-float 5.6s 1.4s ease-in-out infinite; 
+    animation: none; 
     transition: filter 450ms ease;
   }
   .skin-stage:hover canvas { filter: drop-shadow(0 22px 34px rgb(255 100 30 / .2)); }
   .skin-stage:active { cursor: grabbing; }
-  @keyframes cinder-character-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
   .player-tag {
     position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
-    animation: cinder-tag-float 4.2s 900ms ease-in-out infinite;
+    animation: none;
     padding: 5px 9px; border-radius: 2px; background: rgb(12 12 12 / 78%); color: #f5f5f5;
     border: 1px solid rgb(255 255 255 / 13%);
     font-family: "Minecraft", "Minecraftia", "Courier New", monospace;
@@ -154,7 +152,7 @@
   .player-tag::after { content: none; }
   .skin-shadow {
     position: absolute; bottom: 8%; left: 50%; width: 230px; height: 34px;
-    animation: cinder-shadow-breathe 4.2s ease-in-out infinite;
+    animation: none;
     transform: translateX(-50%); background: radial-gradient(ellipse,#d8dce2a8 0%,#aeb4c34d 43%,transparent 72%);
     filter: blur(5px); pointer-events: none;
   }
@@ -165,10 +163,6 @@
     opacity: 0; transition: opacity .2s ease; white-space: nowrap; pointer-events:none;
   }
   .skin-stage:hover .drag-hint { opacity: 1; transform: translate(-50%, -5px); }
-  @keyframes cinder-orbit-breathe { 0%,100% { transform: scale(.96) rotate(0deg); opacity:.52; } 50% { transform: scale(1.035) rotate(7deg); opacity:.9; } }
-  @keyframes cinder-ground-pulse { 0%,100% { transform: scaleX(.88); opacity:.48; } 50% { transform: scaleX(1.12); opacity:.9; } }
-  @keyframes cinder-character-arrive { from { opacity:0; transform: translateY(28px) scale(.91); } to { opacity:1; transform: translateY(0) scale(1); } }
-  @keyframes cinder-shadow-breathe { 0%,100% { opacity:.62; transform:translateX(-50%) scaleX(.9); } 50% { opacity:1; transform:translateX(-50%) scaleX(1.12); } }
   .skin-error { position:absolute; z-index:5; bottom:0; color:#fff9; font-size:10px; text-align:center; }
   @media (max-width:760px) {
     .skin-stage { right:-28px; width:48%; opacity:.88; }

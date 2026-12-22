@@ -134,10 +134,22 @@ pub async fn launch_instance(
     let instance = store.list().map_err(|e| e.to_string())?
         .into_iter().find(|item| item.id == instance_id)
         .ok_or_else(|| "Instance was not found".to_owned())?;
+    // Launch is the single entry point: make sure all Mojang/Fabric files
+    // are present before constructing the Java command.
     let version_path = instance.dir.join("version.json");
+    let client_jar = instance.dir.join("versions").join(&instance.mc_version)
+        .join(format!("{}.jar", instance.mc_version));
+    if !version_path.is_file() || !client_jar.is_file() {
+        cinder_core::install_instance(store.root(), &instance, |_| {})
+            .await
+            .map_err(|e| format!("Minecraft installation failed: {e}"))?;
+    }
     let version: cinder_core::VersionJson = serde_json::from_slice(
-        &std::fs::read(&version_path).map_err(|_| "Install this instance before launching it.".to_owned())?
+        &std::fs::read(&version_path).map_err(|e| format!("Could not read installed Minecraft metadata: {e}"))?
     ).map_err(|e| format!("Installed version metadata is invalid: {e}"))?;
+    if !client_jar.is_file() {
+        return Err("Minecraft client JAR is missing after installation.".to_owned());
+    }
     let settings = cinder_core::load_settings(&settings_path(&app)?).map_err(|e| e.to_string())?;
     let java = if let Some(path) = settings.java_path {
         let path = std::path::PathBuf::from(path);

@@ -10,6 +10,8 @@ pub fn run() {
             commands::rename_instance,
             commands::duplicate_instance,
             commands::delete_instance,
+            commands::get_launcher_settings,
+            commands::save_launcher_settings,
             commands::search_modrinth_mods,
             commands::install_modrinth_mod,
             commands::list_instance_mods,

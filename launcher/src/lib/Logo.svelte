@@ -2,13 +2,9 @@
   let { size = 28 }: { size?: number } = $props();
 </script>
 
-<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-  <path
-    fill="var(--ember)"
-    d="M12.5 2c.4 3 2.2 4.6 3.7 6.4C17.6 10 19 11.8 19 14.5A7 7 0 0 1 5 14.5c0-2.2 1-3.8 2.2-5 .2 1.4.9 2.3 1.9 2.7C8.8 9 9.6 5 12.5 2z"
-  />
-  <path
-    fill="var(--bg)"
-    d="M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.6 1.2-2.5 2.1-3.7.3 1 1 1.5 1.5 1.9.4-.5.7-1 .8-1.7.8.9 1.2 1.9 1.2 3A3.2 3.2 0 0 1 12 21z"
-  />
+<svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Cinder">
+  <path fill="#292d36" d="M50 2 94 27v46L50 98 6 73V27z"/>
+  <path fill="#ff5a00" d="M50 12 84 32v13L50 65 26 51v25l24 14 34-20v12L50 98 6 73V27z"/>
+  <path fill="#ff7900" d="M50 12v28L26 54V39z"/>
+  <path fill="#171b23" d="M50 40 75 54 50 69 25 54z"/>
 </svg>

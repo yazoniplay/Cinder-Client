@@ -109,14 +109,14 @@
   .skin-stage canvas { position: relative; z-index: 2; width: min(100%, 390px); height: min(100%, 440px); object-fit: contain; }
   .player-tag {
     position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
-    padding: 9px 13px; border-radius: 9px; background: #bcbcbc; color: #fff;
-    font-size: 19px; font-weight: 500; letter-spacing: -.02em;
-    box-shadow: 0 5px 20px #0005; white-space: nowrap; pointer-events: none;
+    padding: 5px 9px; border-radius: 2px; background: rgb(12 12 12 / 78%); color: #f5f5f5;
+    border: 1px solid rgb(255 255 255 / 13%);
+    font-family: "Minecraft", "Minecraftia", "Courier New", monospace;
+    font-size: 17px; font-weight: 700; letter-spacing: .01em;
+    text-shadow: 2px 2px 0 #252525, -1px -1px 0 #252525, 1px -1px 0 #252525, -1px 1px 0 #252525;
+    box-shadow: 0 3px 12px #0009; white-space: nowrap; pointer-events: none; image-rendering: pixelated;
   }
-  .player-tag::after {
-    content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px;
-    background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
-  }
+  .player-tag::after { content: none; }
   .skin-shadow {
     position: absolute; bottom: 8%; left: 50%; width: 230px; height: 34px;
     transform: translateX(-50%); background: radial-gradient(ellipse,#d8dce2a8 0%,#aeb4c34d 43%,transparent 72%);
@@ -132,7 +132,7 @@
   @media (max-width:760px) {
     .skin-stage { right:-28px; width:48%; opacity:.88; }
     .skin-stage canvas { transform:scale(.8); }
-    .player-tag { font-size:15px; }
+    .player-tag { font-size:13px; padding:4px 7px; }
     .hero { max-width:52%; }
     h1 { font-size:52px; }
     footer { margin-left:-24px; margin-right:-24px; }

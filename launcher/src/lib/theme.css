@@ -51,6 +51,8 @@ html, body {
 }
 
 button { font: inherit; color: inherit; }
+button:not(.pill):not(.round) { border-radius: var(--radius); }
+input:not(.pill), select, textarea { border-radius: var(--radius); }
 
 :focus-visible {
   outline: 2px solid var(--ember);

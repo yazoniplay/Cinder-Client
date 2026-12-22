@@ -10,7 +10,7 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use thiserror::Error;
 use tokio::fs;
 
-use crate::download::{download_all, DownloadItem, Error as DownloadError, Progress, DEFAULT_CONCURRENCY};
+use crate::download::{download_all, DownloadItem, Error as DownloadError, Progress, LOW_END_CONCURRENCY};
 
 /// Mojang's content-addressed Java runtime catalogue.
 pub const JAVA_RUNTIME_INDEX_URL: &str =
@@ -223,7 +223,7 @@ where
         return Err(Error::MissingJavaExecutable);
     }
 
-    download_all(downloads, DEFAULT_CONCURRENCY, &progress).await?;
+    download_all(downloads, LOW_END_CONCURRENCY.min(3), &progress).await?;
 
     if !is_regular_file(&java_path).await? {
         return Err(Error::MissingJavaExecutable);

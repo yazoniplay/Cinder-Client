@@ -12,6 +12,23 @@
     if (!app.error) name = '';
   }
 
+  const itemIcons = [
+    { name: 'Diamond Sword', file: 'diamond_sword' },
+    { name: 'Ender Pearl', file: 'ender_pearl' },
+    { name: 'Totem of Undying', file: 'totem_of_undying' },
+    { name: 'Golden Apple', file: 'golden_apple' },
+    { name: 'Netherite Pickaxe', file: 'netherite_pickaxe' },
+    { name: 'Emerald', file: 'emerald' },
+    { name: 'Amethyst Shard', file: 'amethyst_shard' },
+    { name: 'Bow', file: 'bow' },
+    { name: 'Enchanted Book', file: 'enchanted_book' },
+    { name: 'Redstone', file: 'redstone' }
+  ];
+
+  function instanceIcon(index: number) {
+    return itemIcons[index % itemIcons.length];
+  }
+
   function loaderName(instance: { loader?: { type?: string; version?: string } }) {
     if (!instance.loader?.type || instance.loader.type === 'vanilla') return 'Vanilla';
     if (instance.loader.type === 'fabric') return `Fabric ${instance.loader.version ?? ''}`.trim();
@@ -67,17 +84,13 @@
         </div>
 
         <div class="identity">
-          <div class="mob-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="presentation" shape-rendering="crispEdges">
-              <path fill="#285c45" d="M12 5h40v8H12zM7 13h50v38H7zM12 51h40v7H12z"/>
-              <path fill="#4d9565" d="M12 13h40v38H12z"/>
-              <path fill="#183c31" d="M12 13h8v8h-8zM44 13h8v8h-8zM7 21h5v22H7zM52 21h5v22h-5z"/>
-              <path fill="#d9e8d0" d="M16 25h10v10H16zM38 25h10v10H38z"/>
-              <path fill="#17231f" d="M19 28h5v7h-5zM41 28h5v7h-5z"/>
-              <path fill="#315c48" d="M26 35h12v8H26z"/>
-              <path fill="#1e4738" d="M21 43h22v8H21z"/>
-              <path fill="#a5c17a" d="M28 37h8v4h-8z"/>
-            </svg>
+          <div class="mob-icon" aria-hidden="true" title={instanceIcon(i).name}>
+            <img
+              src={`https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/${instanceIcon(i).file}.png`}
+              alt={instanceIcon(i).name}
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
           </div>
           <div class="instance-name">
             <h3>{instance.name}</h3>
@@ -138,7 +151,7 @@
   .icon-button:hover { color:#ff9a79; background:rgb(255 106 31 / .1); }
   .identity { display:flex; align-items:center; gap:17px; margin:23px 0 22px; }
   .mob-icon { display:grid; place-items:center; width:76px; height:76px; flex:none; border-radius:20px; border:1px solid rgb(133 194 147 / .18); background:radial-gradient(circle at 50% 35%,rgb(95 158 109 / .2),rgb(30 57 42 / .16)); }
-  .mob-icon svg { width:57px; height:57px; filter:drop-shadow(0 5px 8px rgb(0 0 0 / .3)); }
+  .mob-icon img { display:block; width:52px; height:52px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(0 5px 8px rgb(0 0 0 / .3)); }
   .instance-name { min-width:0; }
   .instance-name h3 { overflow:hidden; margin:0; text-overflow:ellipsis; white-space:nowrap; font-size:23px; letter-spacing:-.035em; }
   .instance-name p { margin:5px 0 0; color:var(--text-dim); font-size:13px; }

@@ -9,6 +9,7 @@ export interface Instance {
 }
 
 export interface ModEntry { file_name: string; enabled: boolean; }
+export interface LauncherSettings { memory_mb: number; java_path: string | null; }
 export interface ModrinthHit { project_id: string; slug: string; title: string; description: string; downloads: number; icon_url?: string | null; }
 
 export interface Account {
@@ -46,7 +47,8 @@ export const app = $state({
   error: '',
   selectedInstanceId: read('cinder.selectedInstance') ?? '',
   mods: [] as ModEntry[],
-  modSearchResults: [] as ModrinthHit[]
+  modSearchResults: [] as ModrinthHit[],
+  settings: { memory_mb: 1024, java_path: null } as LauncherSettings
 });
 
 export const desktop = isTauri();
@@ -68,6 +70,7 @@ export async function start() {
   if (desktop) {
     await run(async () => {
       app.instances = await invoke<Instance[]>('list_instances');
+      app.settings = await invoke<LauncherSettings>('get_launcher_settings');
       if (name) app.account = await invoke<Account>('offline_account', { name });
     });
   }
@@ -161,5 +164,12 @@ export function installModrinthMod(instanceId: string, projectId: string, minecr
       minecraftVersion
     });
     app.mods = await invoke<ModEntry[]>('list_instance_mods', { instanceId });
+  });
+}
+
+export function saveLauncherSettings(settings: LauncherSettings) {
+  return run(async () => {
+    await invoke('save_launcher_settings', { settings });
+    app.settings = settings;
   });
 }

@@ -166,3 +166,16 @@ pub async fn launch_instance(
     let child = command.spawn().map_err(|e| format!("Could not start Minecraft: {e}"))?;
     Ok(child.id())
 }
+
+
+#[tauri::command]
+pub fn list_installed_instances(app: AppHandle) -> Result<Vec<String>, String> {
+    let store = store(&app)?;
+    let instances = store.list().map_err(|e| e.to_string())?;
+    Ok(instances.into_iter().filter(|instance| {
+        let version = instance.dir.join("version.json");
+        let client = instance.dir.join("versions").join(&instance.mc_version)
+            .join(format!("{}.jar", instance.mc_version));
+        version.is_file() && client.is_file()
+    }).map(|instance| instance.id).collect())
+}

@@ -142,7 +142,6 @@
   .skin-stage:hover canvas { filter: drop-shadow(0 22px 34px rgb(255 100 30 / .2)); }
   .skin-stage:active { cursor: grabbing; }
   @keyframes cinder-character-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-  }
   .player-tag {
     position: absolute; z-index: 4; top: 9%; left: 50%; transform: translateX(-50%);
     animation: cinder-tag-float 4.2s 900ms ease-in-out infinite;

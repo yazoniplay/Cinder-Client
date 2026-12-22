@@ -1,12 +1,12 @@
 <script lang="ts">
   import { openUrl } from '@tauri-apps/plugin-opener';
   import FluentIcon from '../FluentIcon.svelte';
-  import { app, desktop, launchMinecraftInstance } from '../state.svelte';
+  import { app, desktop, launchMinecraftInstance, installMinecraftInstance, selectInstance } from '../state.svelte';
 
   const instance = $derived(app.instances.find((item) => item.id === app.selectedInstanceId) ?? app.instances[0]);
   const skinUrl = $derived(`https://mc-heads.net/body/${app.account?.uuid ?? '8667ba71b85a4004af54457a9734eed7'}/140`);
 
-  function open(url: string) {
+  function launch() {\n    if (!instance) { app.page = 'instances'; return; }\n    if (!app.installedInstanceIds.includes(instance.id)) { void installMinecraftInstance(instance.id); return; }\n    if (!app.account) { app.page = 'account'; return; }\n    void launchMinecraftInstance(instance.id);\n  }\n\n  function open(url: string) {
     if (desktop) openUrl(url);
     else window.open(url, '_blank', 'noreferrer');
   }
@@ -39,14 +39,21 @@
           <span><FluentIcon name="puzzle" size={13}/> JAVA EDITION</span>
         </div>
         <div class="actions">
-          {#if instance && app.installedInstanceIds.includes(instance.id)}
-            <button type="button" class="launch" disabled={!app.account || app.launchingInstanceId === instance.id} onclick={() => launchMinecraftInstance(instance.id)}><FluentIcon name="play" size={15}/> {app.launchingInstanceId === instance.id ? 'STARTING…' : 'LAUNCH GAME'} <span class="launch-version">{instance.mc_version}</span></button>
-          {:else}
-            <button type="button" class="launch" onclick={() => (app.page = 'instances')}><FluentIcon name="download" size={15}/> INSTALL GAME <span class="launch-version">{instance?.mc_version ?? '1.21.4'}</span></button>
-          {/if}
-          <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> INSTANCES</button>
+          <button type="button" class="launch" disabled={!!instance && (app.installingInstanceId === instance.id || app.launchingInstanceId === instance.id)} onclick={launch}>
+            <FluentIcon name={instance && app.installedInstanceIds.includes(instance.id) ? 'play' : 'download'} size={15}/>
+            {app.launchingInstanceId === instance?.id ? 'STARTING…' : app.installingInstanceId === instance?.id ? 'INSTALLING…' : !instance ? 'CHOOSE INSTANCE' : app.installedInstanceIds.includes(instance.id) ? 'LAUNCH GAME' : 'INSTALL & PLAY'}
+            {#if instance}<span class="launch-version">{instance.mc_version}</span>{/if}
+          </button>
+          <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> MANAGE INSTANCES</button>
         </div>
-        <small class="launch-note">{!app.account ? "Add an offline player account to launch." : instance && app.installedInstanceIds.includes(instance.id) ? "Ready to play." : "Install your selected instance to get started."}</small>
+        <div class="instance-picker">
+          <label for="active-instance">ACTIVE INSTANCE</label>
+          <select id="active-instance" value={instance?.id ?? ''} onchange={(event) => selectInstance(event.currentTarget.value)}>
+            <option value="" disabled>Choose an instance…</option>
+            {#each app.instances as item (item.id)}<option value={item.id}>{item.name} · {item.mc_version}</option>{/each}
+          </select>
+        </div>
+        <small class="launch-note">{!instance ? 'Choose an instance to continue.' : app.installingInstanceId === instance.id ? 'Installing Minecraft files…' : app.launchingInstanceId === instance.id ? 'Starting Minecraft…' : !app.account ? 'Add an account to launch after installation.' : app.installedInstanceIds.includes(instance.id) ? 'Ready to play.' : 'The first launch will install the game files.'}</small>
       </div>
     </section>
 
@@ -104,7 +111,7 @@
   .actions { display:flex; align-items:center; gap:8px; margin-top:17px; }
   .launch,.secondary { height:34px; display:flex; align-items:center; gap:8px; padding:0 13px; border-radius:7px; font-size:9px; font-weight:900; letter-spacing:.06em; }
   .launch { border:1px solid rgb(255 255 255 / .13); background:#a64b22; color:#fff; opacity:1; cursor:pointer; transition:background .16s ease,transform .16s ease; }\n  .launch:hover:not(:disabled) { background:#bd5a2c; transform:translateY(-1px); }\n  .launch:disabled { opacity:.55; cursor:not-allowed; }
-  .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
+  .instance-picker { display:flex; align-items:center; gap:9px; margin-top:10px; }\n  .instance-picker label { color:#9b928c; font-size:8px; font-weight:900; letter-spacing:.1em; }\n  .instance-picker select { max-width:245px; min-width:0; padding:7px 9px; border:1px solid rgb(255 255 255 / .14); border-radius:7px; background:#211b19; color:#e8dfda; font:inherit; font-size:9px; }\n  .launch-version { padding-left:7px; border-left:1px solid rgb(255 255 255 / .22); color:#f6c3a6; font-size:8px; }
   .secondary { border:1px solid rgb(255 255 255 / .14); background:rgb(255 255 255 / .07); color:#eee; cursor:pointer; transition:background .16s ease; }
   .secondary:hover { background:rgb(255 255 255 / .13); }
   .launch-note { display:block; margin-top:7px; color:#8d8580; font-size:8px; }

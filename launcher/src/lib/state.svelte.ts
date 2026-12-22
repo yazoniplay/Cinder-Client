@@ -48,7 +48,10 @@ export const app = $state({
   selectedInstanceId: read('cinder.selectedInstance') ?? '',
   mods: [] as ModEntry[],
   modSearchResults: [] as ModrinthHit[],
-  settings: { memory_mb: 1024, java_path: null } as LauncherSettings
+  settings: { memory_mb: 1024, java_path: null } as LauncherSettings,
+  installedInstanceIds: [] as string[],
+  installingInstanceId: '',
+  launchingInstanceId: ''
 });
 
 export const desktop = isTauri();
@@ -70,6 +73,7 @@ export async function start() {
   if (desktop) {
     await run(async () => {
       app.instances = await invoke<Instance[]>('list_instances');
+      app.installedInstanceIds = await invoke<string[]>('list_installed_instances');
       app.settings = await invoke<LauncherSettings>('get_launcher_settings');
       if (name) app.account = await invoke<Account>('offline_account', { name });
     });
@@ -178,5 +182,30 @@ export function createFabricInstance(name: string) {
   return run(async () => {
     const created = await invoke<Instance>('create_fabric_instance', { name });
     app.instances = [...app.instances, created];
+  });
+}
+
+
+export function installMinecraftInstance(instanceId: string) {
+  return run(async () => {
+    app.installingInstanceId = instanceId;
+    try {
+      await invoke('install_instance', { instanceId });
+      app.installedInstanceIds = [...new Set([...app.installedInstanceIds, instanceId])];
+    } finally {
+      app.installingInstanceId = '';
+    }
+  });
+}
+
+export function launchMinecraftInstance(instanceId: string) {
+  return run(async () => {
+    if (!app.account) throw new Error('Add an offline player account before launching Minecraft.');
+    app.launchingInstanceId = instanceId;
+    try {
+      await invoke<number>('launch_instance', { instanceId, username: app.account.name });
+    } finally {
+      app.launchingInstanceId = '';
+    }
   });
 }

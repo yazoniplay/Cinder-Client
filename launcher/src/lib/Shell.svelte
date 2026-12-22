@@ -41,7 +41,7 @@
 <style>
   .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: var(--bg) url('/background.jpg') center / cover no-repeat; }
   .rail, main { position: relative; z-index: 1; }
-  main { position: relative; flex: 1; min-width: 0; margin: 12px 12px 12px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); border-radius: 26px; background: linear-gradient(110deg, rgb(16 14 15 / .94), rgb(16 14 15 / .90) 58%, rgb(16 14 15 / .84)); }
+  main { position: relative; flex: 1; min-width: 0; margin: 12px 12px 12px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); border-radius: 18px; background:rgba(18,19,21,.97); }
   header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }
   .window { position: absolute; top: 8px; right: 10px; display: flex; gap: 2px; }
   .window button { transition: transform 180ms var(--motion-spring), background 180ms ease, color 180ms ease; width: 32px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #8d8784; cursor: pointer; }
@@ -51,7 +51,7 @@
   .who { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
   .who strong { font-size: 13px; font-weight: 700; }
   .who small { font-size: 12px; color: var(--text-dim); }
-  .avatar { transition: transform 280ms var(--motion-spring), box-shadow 280ms ease; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--ember); color: #21130d; font-weight: 700; }
-  .account:hover .avatar { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
-  .content { flex: 1; min-height: 0; overflow: auto; padding: 0 44px 24px; display: flex; flex-direction: column; }
+  .avatar { transition: filter 140ms ease; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--ember); color: #21130d; font-weight: 700; }
+  .account:hover .avatar { filter: brightness(1.08); }
+  .content { flex: 1; min-height: 0; overflow: auto; padding: 0 36px 24px; display: flex; flex-direction: column; }
 </style>

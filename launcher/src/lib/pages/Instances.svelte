@@ -32,6 +32,12 @@
     return itemIcons[index % itemIcons.length];
   }
 
+  function toggleMods(instanceId: string) {
+    if (managingMods === instanceId) { managingMods = ''; return; }
+    managingMods = instanceId;
+    loadInstanceMods(instanceId);
+  }
+
   function loaderName(instance: { loader?: { type?: string; version?: string } }) {
     if (!instance.loader?.type || instance.loader.type === 'vanilla') return 'Vanilla';
     if (instance.loader.type === 'fabric') return `Fabric ${instance.loader.version ?? ''}`.trim();
@@ -107,7 +113,7 @@
 
         <div class="instance-actions">
           <button type="button" class:chosen={app.selectedInstanceId === instance.id} class="select-button" onclick={() => selectInstance(instance.id)}>{app.selectedInstanceId === instance.id ? 'SELECTED' : 'SELECT'}</button>
-          <button type="button" class="select-button" onclick={() => { managingMods = managingMods === instance.id ? '' : instance.id; if (managingMods !== instance.id) loadInstanceMods(instance.id); }}>MODS</button>
+          <button type="button" class="select-button" onclick={() => toggleMods(instance.id)}>MODS</button>
           <button type="button" class="manage-button" title="Duplicate instance" aria-label="Duplicate {instance.name}" onclick={() => duplicateInstance(instance.id, `${instance.name} Copy`)}><FluentIcon name="copy" size={16} /></button>
           {#if editing === instance.id}
             <form class="rename-form" onsubmit={(event) => { event.preventDefault(); renameInstance(instance.id, editName); editing = ''; }}>

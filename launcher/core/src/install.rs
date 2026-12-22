@@ -168,7 +168,7 @@ where
 fn validate_relative_path(value: &str) -> Result<(), InstallError> {
     let invalid = value.is_empty()
         || value.starts_with('/')
-        || value.contains('\\\\')
+        || value.contains('\\')
         || value.contains(':')
         || value.split('/').any(|part| part.is_empty() || part == "." || part == "..");
     if invalid {

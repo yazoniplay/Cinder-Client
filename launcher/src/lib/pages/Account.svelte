@@ -83,7 +83,7 @@
   onMount(() => () => skinViewer?.dispose());
 
   $effect(() => {
-    if (section === 'appearance' && skinData) queueMicrotask(() => mountSkinViewer());
+    if ((section === 'appearance' || section === 'profile') && skinData) queueMicrotask(() => mountSkinViewer());
   });
 
   function submit(event: SubmitEvent) {
@@ -154,7 +154,7 @@
       <aside class="panel appearance-card">
         <p class="panel-label">APPEARANCE</p><h2>Skin &amp; cape</h2><p class="muted">Skin preview and cape information.</p>
         <div class="skin-preview">
-          {#if skinData}<canvas bind:this={skinCanvas} aria-label="Interactive 3D Minecraft skin preview"></canvas>{:else if savedSkinUrl}<img src={savedSkinUrl} alt="Custom skin preview"/>{:else if app.account}<img src={'https://mc-heads.net/body/' + app.account.uuid + '/180'} alt="Minecraft player preview"/>{:else}<div class="skin-empty"><FluentIcon name="person" size={42}/><span>Sign in to preview</span></div>{/if}
+          {#if skinData}<canvas bind:this={skinCanvas} aria-label="Interactive 3D Minecraft skin preview"></canvas>{:else if savedSkinUrl}<img src={savedSkinUrl} alt="Custom skin preview"/>{:else}<div class="skin-empty"><FluentIcon name="person" size={42}/><span>Upload a skin to preview</span></div>{/if}
         </div>
         <button type="button" class="outline" onclick={() => section = 'appearance'}>EDIT APPEARANCE</button>
         <div class="cape-note"><FluentIcon name="shield" size={15}/><span><strong>Cape management</strong><small>Requires a Microsoft-connected Minecraft account.</small></span></div>

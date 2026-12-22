@@ -46,7 +46,7 @@
 
 <div class="account-page">
   <header class="page-head">
-    <div><p class="eyebrow">PLAYER PROFILE</p><h1>Account</h1><p class="intro">Your player identity and appearance in Cinder.</p></div>
+    <div><p class="eyebrow">PLAYER PROFILE</p><h1>Account</h1><p class="intro">Player details, skin and cape.</p></div>
     <div class="account-chip"><span class="avatar">{app.account?.name?.slice(0,1).toUpperCase() ?? '?'}</span><div><strong>{app.account?.name ?? 'Guest'}</strong><small>{app.account ? 'Offline profile' : 'Not signed in'}</small></div></div>
   </header>
 
@@ -65,7 +65,7 @@
     {#if section === 'profile'}
       <section class="main-panel">
         <article class="panel account-info">
-          <p class="panel-label">YOUR DETAILS</p><h2>Player information</h2><p class="muted">The identity currently used by this launcher.</p>
+          <p class="panel-label">YOUR DETAILS</p><h2>Player information</h2><p class="muted">Details for the current player profile.</p>
           {#if app.account}
             <div class="detail-row"><span>Username</span><strong>{app.account.name}</strong></div>
             <div class="detail-row"><span>UUID</span><strong class="uuid">{app.account.uuid}</strong></div>
@@ -76,13 +76,13 @@
           {/if}
         </article>
         <article class="panel stats-panel">
-          <p class="panel-label">CINDER ACTIVITY</p><h2>Launcher statistics</h2><p class="muted">Your local setup at a glance.</p>
+          <p class="panel-label">LOCAL DATA</p><h2>Launcher statistics</h2><p class="muted">Current launcher data.</p>
           <div class="stat-grid"><div><strong>{app.instances.length}</strong><span>Instances</span></div><div><strong>{app.installedInstanceIds.length}</strong><span>Installed</span></div><div><strong>{app.mods.length}</strong><span>Mods loaded</span></div></div>
           <p class="muted note">Playtime and friend statistics are not tracked by Cinder yet.</p>
         </article>
       </section>
       <aside class="panel appearance-card">
-        <p class="panel-label">PLAYER APPEARANCE</p><h2>Skin &amp; cape</h2><p class="muted">Preview your player identity.</p>
+        <p class="panel-label">APPEARANCE</p><h2>Skin &amp; cape</h2><p class="muted">Skin preview and cape information.</p>
         <div class="skin-preview">
           {#if savedSkinUrl}<img src={savedSkinUrl} alt="Custom skin preview"/>{:else if app.account}<img src={'https://mc-heads.net/body/' + app.account.uuid + '/180'} alt="Minecraft player preview"/>{:else}<div class="skin-empty"><FluentIcon name="person" size={42}/><span>Sign in to preview</span></div>{/if}
         </div>
@@ -91,7 +91,7 @@
       </aside>
     {:else if section === 'appearance'}
       <section class="wide-panel">
-        <p class="panel-label">CUSTOMIZATION</p><h2>Skin &amp; cape</h2><p class="muted">Set a skin preview for your Cinder profile, or open the official Minecraft skin editor.</p>
+        <p class="panel-label">APPEARANCE</p><h2>Skin &amp; cape</h2><p class="muted">Change the preview shown in Cinder or open the Minecraft profile.</p>
         <div class="appearance-layout">
           <div class="large-skin">{#if savedSkinUrl || app.account}<img src={savedSkinUrl || 'https://mc-heads.net/body/' + app.account?.uuid + '/220'} alt="Minecraft skin preview"/>{:else}<FluentIcon name="person" size={56}/>{/if}</div>
           <div class="appearance-form">

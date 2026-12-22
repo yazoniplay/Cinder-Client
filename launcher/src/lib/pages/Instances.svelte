@@ -1,12 +1,13 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
-  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance } from '../state.svelte';
+  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod } from '../state.svelte';
 
   let name = $state('');
   let confirming = $state('');
   let editing = $state('');
   let editName = $state('');
+  let managingMods = $state('');
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -106,6 +107,7 @@
 
         <div class="instance-actions">
           <button type="button" class:chosen={app.selectedInstanceId === instance.id} class="select-button" onclick={() => selectInstance(instance.id)}>{app.selectedInstanceId === instance.id ? 'SELECTED' : 'SELECT'}</button>
+          <button type="button" class="select-button" onclick={() => { managingMods = managingMods === instance.id ? '' : instance.id; if (managingMods !== instance.id) loadInstanceMods(instance.id); }}>MODS</button>
           <button type="button" class="manage-button" title="Duplicate instance" aria-label="Duplicate {instance.name}" onclick={() => duplicateInstance(instance.id, `${instance.name} Copy`)}><FluentIcon name="copy" size={16} /></button>
           {#if editing === instance.id}
             <form class="rename-form" onsubmit={(event) => { event.preventDefault(); renameInstance(instance.id, editName); editing = ''; }}>
@@ -128,12 +130,32 @@
             </button>
           {/if}
         </div>
+      {#if managingMods === instance.id}
+        <section class="mods-panel" aria-label={`Mods for ${instance.name}`}>
+          <div class="mods-heading"><strong>Installed mods</strong><span>{app.mods.length} JAR{app.mods.length === 1 ? '' : 'S'}</span></div>
+          {#if app.mods.length === 0}
+            <p class="mods-empty">No mods found. Put Fabric mod .jar files in this instance's mods folder.</p>
+          {:else}
+            {#each app.mods as mod (mod.file_name)}
+              <div class="mod-row"><span class="mod-name">{mod.file_name}</span><span class="mod-status">{mod.enabled ? 'ENABLED' : 'DISABLED'}</span><button type="button" class="pill" onclick={() => setInstanceModEnabled(instance.id, mod.file_name, !mod.enabled)}>{mod.enabled ? 'DISABLE' : 'ENABLE'}</button><button type="button" class="pill danger" onclick={() => removeInstanceMod(instance.id, mod.file_name)}>REMOVE</button></div>
+            {/each}
+          {/if}
+        </section>
+      {/if}
       </article>
     {/each}
   </section>
 {/if}
 
 <style>
+  .mods-panel { flex: 0 0 100%; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgb(0 0 0 / .16); }
+  .mods-heading,.mod-row { display:flex; align-items:center; gap:10px; }
+  .mods-heading { justify-content:space-between; margin-bottom:8px; font-size:12px; }
+  .mods-heading span,.mod-status { color:var(--text-dim); font-size:9px; letter-spacing:.08em; }
+  .mods-empty { color:var(--text-dim); font-size:11px; }
+  .mod-row { min-height:38px; border-top:1px solid var(--line); }
+  .mod-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+  .mod-row .pill { min-height:27px; padding:0 9px; font-size:9px; }
   .page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:8px 0 27px; }
   .eyebrow,.section-kicker { display:block; margin:0 0 5px; color:var(--ember); font-size:10px; font-weight:800; letter-spacing:.16em; }
   h2 { margin:0; font-size:clamp(29px,4vw,39px); letter-spacing:-.045em; }
@@ -157,7 +179,7 @@
   .list-heading h3 span { margin-left:5px; color:var(--text-dim); font-size:12px; font-weight:500; }
   .sort-label { display:flex; align-items:center; gap:7px; color:var(--text-dim); font-size:9px; font-weight:800; letter-spacing:.1em; }
   .instance-list { display:flex; flex-direction:column; gap:11px; }
-  .instance-card { position:relative; display:flex; align-items:center; gap:19px; min-width:0; padding:17px 19px; overflow:hidden; border:1px solid rgb(255 255 255 / .085); border-radius:20px; background:linear-gradient(100deg,rgb(45 37 32 / .96),rgb(29 25 23 / .96) 70%); box-shadow:0 8px 24px rgb(0 0 0 / .12); transition:transform 220ms var(--motion-spring),border-color 220ms ease,background 220ms ease,box-shadow 220ms ease; }
+  .instance-card { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:19px; min-width:0; padding:17px 19px; overflow:hidden; border:1px solid rgb(255 255 255 / .085); border-radius:20px; background:linear-gradient(100deg,rgb(45 37 32 / .96),rgb(29 25 23 / .96) 70%); box-shadow:0 8px 24px rgb(0 0 0 / .12); transition:transform 220ms var(--motion-spring),border-color 220ms ease,background 220ms ease,box-shadow 220ms ease; }
   .instance-card::before { content:''; position:absolute; inset:0 auto 0 0; width:2px; background:var(--ember); opacity:0; transition:opacity 220ms ease; }
   .instance-card:hover { transform:translateY(-2px); border-color:rgb(255 106 31 / .3); background:linear-gradient(100deg,rgb(54 41 33 / .98),rgb(32 27 24 / .98) 70%); box-shadow:0 13px 30px rgb(0 0 0 / .2); }
   .instance-card:hover::before { opacity:1; }

@@ -76,24 +76,25 @@
     </aside>
   </div>
 
-  <section class="updates">
-    <div class="section-heading"><div><span class="eyebrow"></span><h2>More</h2></div><span class="section-caption"></span></div>
-    <div class="cards">
-      <button class="news-card release" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
-        <div class="card-art"><div class="release-mark"><FluentIcon name="play" size={25}/></div><span class="art-label">CINDER CLIENT</span></div>
-        <div class="card-copy"><div><b>Cinder on GitHub</b><span>Source code and project updates.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
+  <section class="recent">
+    <div class="recent-head"><h2>Instances</h2><button type="button" onclick={() => (app.page = 'instances')}>View all <FluentIcon name="arrow-up-right" size={14}/></button></div>
+    {#if app.instances.length}
+      <div class="recent-grid">
+        {#each app.instances.slice(0, 3) as item (item.id)}
+          <button class="recent-card" type="button" onclick={() => { selectInstance(item.id); app.page = 'instance'; }}>
+            <span class="recent-icon"><FluentIcon name={item.loader?.type === 'fabric' ? 'puzzle' : 'box'} size={19}/></span>
+            <span class="recent-info"><strong>{item.name}</strong><small>Minecraft {item.mc_version} · {item.loader?.type === 'fabric' ? 'Fabric' : 'Vanilla'}</small></span>
+            <span class="recent-status">{app.installedInstanceIds.includes(item.id) ? 'Installed' : 'Not installed'}</span>
+            <FluentIcon name="chevron" size={15}/>
+          </button>
+        {/each}
+      </div>
+    {:else}
+      <button class="recent-empty" type="button" onclick={() => (app.page = 'instances')}>
+        <FluentIcon name="plus" size={18}/><span><strong>Create an instance</strong><small>Set up a Minecraft version to get started.</small></span>
       </button>
-      <button class="news-card setups" type="button" onclick={() => (app.page = 'instances')}>
-        <div class="card-art"><div class="stack-cubes"><i></i><i></i><i></i></div><span class="art-label">YOUR SETUPS</span></div>
-        <div class="card-copy"><div><b>Your instances</b><span>Manage versions and loaders.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
-      </button>
-      <button class="news-card community" type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}>
-        <div class="card-art"><div class="community-mark"><FluentIcon name="globe" size={27}/></div><span class="art-label">STAY IN THE LOOP</span></div>
-        <div class="card-copy"><div><b>Project updates</b><span>Releases and development.</span></div><span class="card-arrow"><FluentIcon name="chevron" size={15}/></span></div>
-      </button>
-    </div>
+    {/if}
   </section>
-</section>
 
 <style>
   .home { flex:1; min-height:0; display:flex; flex-direction:column; gap:18px; padding-bottom:6px; }
@@ -163,6 +164,6 @@
   .card-copy span { color:#958b85; font-size:8px; line-height:1.3; }
   .card-arrow { flex:none; width:23px; height:23px; display:grid; place-items:center; border-radius:6px; background:rgb(255 106 31 / .12); color:#d98a60; }
   @media(max-width:850px) { .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
-  @media(max-width:650px) { .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .cards { grid-template-columns:1fr; } .card-art { height:65px; } }
+  @media(max-width:650px) { .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .recent-grid { grid-template-columns:1fr; } }
   @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>

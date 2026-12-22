@@ -43,7 +43,7 @@ pub struct ModrinthHit {
 struct SearchResponse { hits: Vec<ModrinthHit> }
 
 #[derive(Deserialize)]
-struct VersionResponse { id: String, files: Vec<VersionFile> }
+struct VersionResponse { files: Vec<VersionFile> }
 
 #[derive(Deserialize)]
 struct VersionFile {
@@ -57,6 +57,12 @@ struct VersionFile {
 
 #[derive(Deserialize)]
 struct FileHashes { sha1: String }
+
+fn client() -> Result<reqwest::Client, ModrinthError> {
+    Ok(reqwest::Client::builder()
+        .user_agent("Cinder/0.1.0 (https://github.com/yazoniplay/Cinder-Client)")
+        .build()?)
+}
 
 pub async fn search_modrinth(query: &str, minecraft_version: &str) -> Result<Vec<ModrinthHit>, ModrinthError> {
     let query = query.trim();
@@ -72,35 +78,42 @@ pub async fn search_modrinth(query: &str, minecraft_version: &str) -> Result<Vec
         .append_pair("facets", &facets.to_string())
         .append_pair("limit", "20");
 
-    let response = reqwest::Client::builder()
-        .user_agent("Cinder/0.1.0 (https://github.com/yazoniplay/Cinder-Client)")
-        .build()?
-        .get(url)
-        .send().await?;
-    if !response.status().is_success() { return Err(ModrinthError::HttpStatus(response.status().as_u16())); }
+    let response = client()?.get(url).send().await?;
+    if !response.status().is_success() {
+        return Err(ModrinthError::HttpStatus(response.status().as_u16()));
+    }
     Ok(response.json::<SearchResponse>().await?.hits)
 }
 
-/// Downloads the primary compatible JAR from a Modrinth version ID.
-/// The API URL, filename and SHA-1 are validated before any file is written.
-pub async fn install_modrinth_version(
+/// Installs the newest compatible Fabric JAR for a Modrinth project.
+/// Download metadata and the CDN host are validated; the shared downloader verifies SHA-1.
+pub async fn install_modrinth_project(
     instances_root: &Path,
     instance_id: &str,
-    version_id: &str,
+    project_id: &str,
+    minecraft_version: &str,
 ) -> Result<String, ModrinthError> {
-    if !safe_id(instance_id) || !safe_id(version_id) { return Err(ModrinthError::InvalidInput); }
+    if !safe_id(instance_id) || !safe_id(project_id) || !safe_version(minecraft_version) {
+        return Err(ModrinthError::InvalidInput);
+    }
     let instance_dir = checked_instance_dir(instances_root, instance_id)?;
     let mods_dir = instance_dir.join("mods");
     fs::create_dir_all(&mods_dir)?;
 
-    let mut url = reqwest::Url::parse(&format!("{API}/project/{project_id}/version")).expect("static Modrinth URL");\n    url.query_pairs_mut()\n        .append_pair("loaders", "[\\\"fabric\\\"]")\n        .append_pair("game_versions", &format!("[\\\"{minecraft_version}\\\"]"));
-    let response = reqwest::Client::builder()
-        .user_agent("Cinder/0.1.0 (https://github.com/yazoniplay/Cinder-Client)")
-        .build()?
-        .get(url)
-        .send().await?;
-    if !response.status().is_success() { return Err(ModrinthError::HttpStatus(response.status().as_u16())); }
-    let version = response.json::<VersionResponse>().await?;
+    let mut url = reqwest::Url::parse(&format!("{API}/project/{project_id}/version"))
+        .expect("static Modrinth URL");
+    let loaders = serde_json::json!(["fabric"]).to_string();
+    let game_versions = serde_json::json!([minecraft_version]).to_string();
+    url.query_pairs_mut()
+        .append_pair("loaders", &loaders)
+        .append_pair("game_versions", &game_versions);
+
+    let response = client()?.get(url).send().await?;
+    if !response.status().is_success() {
+        return Err(ModrinthError::HttpStatus(response.status().as_u16()));
+    }
+    let versions = response.json::<Vec<VersionResponse>>().await?;
+    let version = versions.first().ok_or(ModrinthError::NoCompatibleFile)?;
     let file = version.files.iter()
         .filter(|file| file.filename.to_ascii_lowercase().ends_with(".jar"))
         .find(|file| file.primary)
@@ -119,7 +132,9 @@ pub async fn install_modrinth_version(
     }
 
     let destination = mods_dir.join(&file.filename);
-    if destination.exists() { return Ok(file.filename.clone()); }
+    if destination.exists() {
+        return Err(ModrinthError::InvalidFile);
+    }
     download_all(vec![DownloadItem {
         url: file.url.clone(),
         dest: destination,
@@ -133,9 +148,13 @@ fn checked_instance_dir(root: &Path, id: &str) -> Result<PathBuf, ModrinthError>
     let canonical_root = fs::canonicalize(root).map_err(|_| ModrinthError::InstanceNotFound)?;
     let candidate = root.join(id);
     let metadata = fs::symlink_metadata(&candidate).map_err(|_| ModrinthError::InstanceNotFound)?;
-    if metadata.file_type().is_symlink() || !metadata.is_dir() { return Err(ModrinthError::InstanceNotFound); }
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err(ModrinthError::InstanceNotFound);
+    }
     let canonical = fs::canonicalize(&candidate)?;
-    if canonical.parent() != Some(canonical_root.as_path()) { return Err(ModrinthError::InstanceNotFound); }
+    if canonical.parent() != Some(canonical_root.as_path()) {
+        return Err(ModrinthError::InstanceNotFound);
+    }
     Ok(canonical)
 }
 

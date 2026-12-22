@@ -9,16 +9,16 @@
 </script>
 
 <header in:fly={{ y: 8, duration: app.motion ? 240 : 0 }}>
-  <p class="eyebrow">CINDER CONFIGURATION</p>
+  <p class="eyebrow">LAUNCHER</p>
   <h2>Settings</h2>
-  <p class="intro">Keep the launcher lean and tune Minecraft's resource limits.</p>
+  <p class="intro">Configure the launcher and Minecraft runtime.</p>
 </header>
 
 {#if app.error}<p class="error" role="alert">{app.error}</p>{/if}
 
 <form class="settings" onsubmit={save}>
   <section class="setting-row">
-    <div><strong>Memory allocation</strong><small>Maximum RAM Minecraft may use. 1024 MB is the default; keep allocation below your PC's physical RAM.</small></div>
+    <div><strong>Memory allocation</strong><small>Maximum memory available to Minecraft.</small></div>
     <label class="memory"><input type="number" min="512" max="2048" step="256" bind:value={app.settings.memory_mb} /> <span>MB</span></label>
   </section>
   <section class="setting-row">
@@ -26,7 +26,7 @@
     <input class="java-path" value={app.settings.java_path ?? ''} placeholder="Automatic Java runtime" spellcheck="false" oninput={(event) => app.settings.java_path = event.currentTarget.value || null} />
   </section>
   <section class="setting-row">
-    <div><strong>Animations</strong><small>Disable interface motion on older computers to reduce rendering work.</small></div>
+    <div><strong>Animations</strong><small>Turn off interface animations.</small></div>
     <input class="toggle" type="checkbox" checked={app.motion} onchange={(event) => setMotion(event.currentTarget.checked)} />
   </section>
   <div class="footer"><span>Settings are stored locally on this PC.</span><button class="pill primary" type="submit">SAVE SETTINGS</button></div>

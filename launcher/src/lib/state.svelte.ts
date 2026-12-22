@@ -14,7 +14,7 @@ export interface Account {
 export type Page = 'account' | 'home' | 'instances' | 'settings';
 
 const ACCOUNT_KEY = 'cinder.offlineAccount';
-const MOTION_KEY = 'cinder.motion';
+const MOTION_KEY = 'cinder.motion.v2';
 
 function read(key: string): string | null {
   try {

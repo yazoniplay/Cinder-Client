@@ -1,13 +1,14 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
   import { fade, fly } from 'svelte/transition';
-  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod } from '../state.svelte';
+  import { app, createInstance, deleteInstance, duplicateInstance, renameInstance, selectInstance, loadInstanceMods, setInstanceModEnabled, removeInstanceMod, searchInstanceMods, installModrinthMod } from '../state.svelte';
 
   let name = $state('');
   let confirming = $state('');
   let editing = $state('');
   let editName = $state('');
   let managingMods = $state('');
+  let modQuery = $state('');
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -36,6 +37,10 @@
     if (managingMods === instanceId) { managingMods = ''; return; }
     managingMods = instanceId;
     loadInstanceMods(instanceId);
+  }
+
+  function searchMods(instanceId: string, version: string) {
+    searchInstanceMods(modQuery, version);
   }
 
   function loaderName(instance: { loader?: { type?: string; version?: string } }) {
@@ -139,6 +144,16 @@
       {#if managingMods === instance.id}
         <section class="mods-panel" aria-label={`Mods for ${instance.name}`}>
           <div class="mods-heading"><strong>Installed mods</strong><span>{app.mods.length} JAR{app.mods.length === 1 ? '' : 'S'}</span></div>
+          <form class="mod-search" onsubmit={(event) => { event.preventDefault(); searchMods(instance.id, instance.mc_version); }}>
+            <input bind:value={modQuery} placeholder="Search Fabric mods on Modrinth..." aria-label="Search Modrinth mods" />
+            <button type="submit" class="pill primary" disabled={!modQuery.trim()}>SEARCH</button>
+          </form>
+          {#each app.modSearchResults as result (result.project_id)}
+            <div class="mod-result">
+              <div><strong>{result.title}</strong><small>{result.description}</small></div>
+              <button type="button" class="pill primary" onclick={() => installModrinthMod(instance.id, result.project_id, instance.mc_version)}>INSTALL</button>
+            </div>
+          {/each}
           {#if app.mods.length === 0}
             <p class="mods-empty">No mods found. Put Fabric mod .jar files in this instance's mods folder.</p>
           {:else}
@@ -155,6 +170,13 @@
 
 <style>
   .mods-panel { flex: 0 0 100%; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgb(0 0 0 / .16); }
+  .mod-search { display:flex; gap:8px; margin:10px 0; }
+  .mod-search input { min-width:0; }
+  .mod-search .pill { min-height:34px; }
+  .mod-result { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); }
+  .mod-result div { min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .mod-result strong { font-size:11px; }
+  .mod-result small { color:var(--text-dim); font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:480px; }
   .mods-heading,.mod-row { display:flex; align-items:center; gap:10px; }
   .mods-heading { justify-content:space-between; margin-bottom:8px; font-size:12px; }
   .mods-heading span,.mod-status { color:var(--text-dim); font-size:9px; letter-spacing:.08em; }

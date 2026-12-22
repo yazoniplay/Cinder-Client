@@ -29,6 +29,8 @@
 
   --motion-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 150ms var(--motion-spring);
+  --motion-medium: 280ms var(--motion-spring);
 
   color-scheme: dark;
 }
@@ -70,7 +72,18 @@ button { font: inherit; color: inherit; }
 }
 
 .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pill); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
-.pill:hover:not(:disabled) { filter: brightness(1.25); }
+.pill { transition: transform var(--motion-fast), filter var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast); }
+.pill:hover:not(:disabled) { filter: brightness(1.25); transform: translateY(-2px); box-shadow: 0 7px 20px #0003; }
+.pill:active:not(:disabled) { transform: translateY(0) scale(.96); filter: brightness(.92); }
+input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
+@keyframes cinder-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cinder-glow { 0%,100% { box-shadow: 0 0 0 rgb(255 106 31 / 0); } 50% { box-shadow: 0 0 22px rgb(255 106 31 / .16); } }
+@keyframes cinder-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+:root[data-low-end='false'] .shell main { animation: cinder-rise 650ms var(--motion-spring) both; }
+:root[data-low-end='false'] h2 { animation: cinder-rise 420ms var(--motion-spring) both; }
+:root[data-low-end='false'] .pill.primary:not(:disabled) { animation: cinder-glow 4.8s ease-in-out infinite; }
+:root[data-low-end='false'] .avatar { transition: transform 300ms var(--motion-spring), box-shadow 300ms ease; }
+:root[data-low-end='false'] .avatar:hover { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
 .pill:disabled { cursor: not-allowed; opacity: 0.55; }
 .pill.primary { background: var(--ember); color: #21130d; }
 input.pill { font-weight: 500; cursor: text; min-width: 220px; }

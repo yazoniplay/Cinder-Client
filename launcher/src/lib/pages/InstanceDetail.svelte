@@ -61,16 +61,10 @@
         <p class="subline">Minecraft {instance.mc_version} <span>·</span> {isFabric ? 'Fabric ' + (instance.loader?.version ?? '') : 'Vanilla'}</p>
       </div>
       <div class="head-actions">
-        {#if installed}
-          <button class="action primary play" type="button" disabled={!app.account || app.launchingInstanceId === instance.id} onclick={() => launchMinecraftInstance(instance.id)}>
-            <FluentIcon name="play" size={15}/>{app.launchingInstanceId === instance.id ? 'STARTING…' : 'PLAY'}
-          </button>
-          <button class="action" type="button" disabled={app.installingInstanceId === instance.id} onclick={() => installMinecraftInstance(instance.id)}>{app.installingInstanceId === instance.id ? 'REPAIRING…' : 'REPAIR FILES'}</button>
-        {:else}
-          <button class="action primary" type="button" disabled={app.installingInstanceId === instance.id} onclick={() => installMinecraftInstance(instance.id)}>
-            <FluentIcon name="download" size={15}/>{app.installingInstanceId === instance.id ? 'INSTALLING…' : 'INSTALL GAME'}
-          </button>
-        {/if}
+        <button class="action primary play" type="button" disabled={!app.account || app.launchingInstanceId === instance.id || app.installingInstanceId === instance.id} onclick={() => launchMinecraftInstance(instance.id)}>
+          <FluentIcon name="play" size={15}/>{app.launchingInstanceId === instance.id ? 'PREPARING…' : 'LAUNCH GAME'}
+        </button>
+        <button class="action" type="button" disabled={app.installingInstanceId === instance.id || app.launchingInstanceId === instance.id} onclick={() => installMinecraftInstance(instance.id)}>{app.installingInstanceId === instance.id ? 'INSTALLING…' : 'REPAIR FILES'}</button>
       </div>
     </header>
 
@@ -130,7 +124,7 @@
       <section class="settings">
         <p class="eyebrow">INSTANCE CONFIGURATION</p><h2>Settings</h2>
         <div class="setting-row"><div><strong>Instance name</strong><small>Change how this setup appears in your library.</small></div><button class="action" type="button" onclick={() => { editName = instance.name; editing = true; tab = 'overview'; }}>RENAME</button></div>
-        <div class="setting-row"><div><strong>Minecraft version</strong><small>The game version this instance was created for.</small></div><span>{instance.mc_version}</span></div>
+        <div class="setting-row"><div><strong>Minecraft version</strong><small>The game version this instance was created for. Launch Game installs missing files automatically.</small></div><span>{instance.mc_version}</span></div>
         <div class="setting-row"><div><strong>Mod loader</strong><small>{isFabric ? 'Fabric loader version ' + (instance.loader?.version ?? '') : 'Vanilla Minecraft'}</small></div><span>{isFabric ? 'FABRIC' : 'VANILLA'}</span></div>
         <div class="setting-row"><div><strong>Duplicate instance</strong><small>Create a separate copy of this setup.</small></div><button class="action" type="button" onclick={() => duplicateInstance(instance.id, instance.name + ' Copy')}>DUPLICATE</button></div>
       </section>

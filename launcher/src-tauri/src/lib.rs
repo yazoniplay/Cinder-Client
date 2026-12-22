@@ -7,6 +7,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::list_instances,
             commands::create_instance,
+            commands::rename_instance,
+            commands::duplicate_instance,
             commands::delete_instance,
             commands::offline_account
         ])

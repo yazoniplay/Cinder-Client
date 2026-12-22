@@ -1,5 +1,5 @@
 //! End-to-end installation of a Mojang Java Edition instance.
-use std::{fs, io::Cursor, path::{Component, Path}};
+use std::{fs, io::Cursor, path::Path};
 use reqwest::Client;
 use serde::Deserialize;
 use thiserror::Error;
@@ -166,8 +166,12 @@ where
 }
 
 fn validate_relative_path(value: &str) -> Result<(), InstallError> {
-    let path = Path::new(value);
-    if value.is_empty() || path.components().any(|part| !matches!(part, Component::Normal(_))) {
+    let invalid = value.is_empty()
+        || value.starts_with('/')
+        || value.contains('\\\\')
+        || value.contains(':')
+        || value.split('/').any(|part| part.is_empty() || part == "." || part == "..");
+    if invalid {
         return Err(InstallError::UnsafePath(value.to_owned()));
     }
     Ok(())

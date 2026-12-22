@@ -31,6 +31,7 @@
   --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 150ms var(--motion-spring);
   --motion-medium: 280ms var(--motion-spring);
+  --motion-slow: 700ms var(--motion-smooth);
 
   color-scheme: dark;
 }
@@ -72,16 +73,28 @@ button { font: inherit; color: inherit; }
 }
 
 .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pill); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
-.pill { transition: transform var(--motion-fast), filter var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast); }
+.pill { position: relative; isolation: isolate; overflow: hidden; transition: transform var(--motion-fast), filter var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast); }
+.pill::after { content: ''; position: absolute; z-index: -1; inset: -1px; background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / .18) 48%, transparent 70%); transform: translateX(-140%) skewX(-18deg); pointer-events: none; }
+.pill:hover:not(:disabled)::after { animation: cinder-sweep 850ms var(--motion-smooth) both; }
 .pill:hover:not(:disabled) { filter: brightness(1.25); transform: translateY(-2px); box-shadow: 0 7px 20px #0003; }
 .pill:active:not(:disabled) { transform: translateY(0) scale(.96); filter: brightness(.92); }
 input.pill:focus { box-shadow: 0 0 0 3px rgb(255 106 31 / .18); }
 @keyframes cinder-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes cinder-glow { 0%,100% { box-shadow: 0 0 0 rgb(255 106 31 / 0); } 50% { box-shadow: 0 0 22px rgb(255 106 31 / .16); } }
 @keyframes cinder-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes cinder-tag-float { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -7px); } }
+@keyframes cinder-ambient { from { transform: translate3d(-1.5%, -1%, 0) scale(1); opacity: .42; } to { transform: translate3d(1.5%, 1%, 0) scale(1.06); opacity: .72; } }
+@keyframes cinder-sweep { 0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; } 18% { opacity: .16; } 55%,100% { transform: translateX(260%) skewX(-18deg); opacity: 0; } }
+@keyframes cinder-icon-pop { 0% { transform: scale(.78) rotate(-10deg); } 65% { transform: scale(1.18) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes cinder-line-in { from { transform: scaleX(.35); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes cinder-soft-pulse { 0%,100% { box-shadow: 0 0 0 0 rgb(255 106 31 / 0); } 50% { box-shadow: 0 0 0 5px rgb(255 106 31 / .07); } }
 :root[data-low-end='false'] .shell main { animation: cinder-rise 650ms var(--motion-spring) both; }
+:root[data-low-end='false'] .shell::before { animation: cinder-ambient 16s ease-in-out infinite alternate; }
+:root[data-low-end='false'] .round.active svg { animation: cinder-icon-pop 420ms var(--motion-spring) both; }
+:root[data-low-end='false'] .rail nav { animation: cinder-rise 650ms 120ms var(--motion-spring) both; }
+:root[data-low-end='false'] .pill.primary:not(:disabled) { animation: cinder-soft-pulse 4.8s ease-in-out infinite; }
 :root[data-low-end='false'] h2 { animation: cinder-rise 420ms var(--motion-spring) both; }
-:root[data-low-end='false'] .pill.primary:not(:disabled) { animation: cinder-glow 4.8s ease-in-out infinite; }
+
 :root[data-low-end='false'] .avatar { transition: transform 300ms var(--motion-spring), box-shadow 300ms ease; }
 :root[data-low-end='false'] .avatar:hover { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 5px rgb(255 106 31 / .16); }
 .pill:disabled { cursor: not-allowed; opacity: 0.55; }

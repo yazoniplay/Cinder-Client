@@ -21,6 +21,8 @@ pub enum ModrinthError {
     NoCompatibleFile,
     #[error("invalid mod download metadata")]
     InvalidFile,
+    #[error("this mod file is already installed")]
+    AlreadyInstalled,
     #[error("instance was not found")]
     InstanceNotFound,
     #[error("mod download failed: {0}")]
@@ -133,7 +135,7 @@ pub async fn install_modrinth_project(
 
     let destination = mods_dir.join(&file.filename);
     if destination.exists() {
-        return Err(ModrinthError::InvalidFile);
+        return Err(ModrinthError::AlreadyInstalled);
     }
     download_all(vec![DownloadItem {
         url: file.url.clone(),
@@ -170,5 +172,5 @@ fn safe_version(value: &str) -> bool {
 
 fn safe_filename(value: &str) -> bool {
     !value.is_empty() && value.len() <= 180 && value.to_ascii_lowercase().ends_with(".jar")
-        && value.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'(' | b')' | b' '))
+        && value.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'(' | b')' | b' ' | b'+'))
 }

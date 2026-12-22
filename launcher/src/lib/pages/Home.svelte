@@ -41,10 +41,10 @@
         <div class="actions">
           <button type="button" class="launch" disabled={!!instance && (app.installingInstanceId === instance.id || app.launchingInstanceId === instance.id)} onclick={launch}>
             <FluentIcon name={instance && app.installedInstanceIds.includes(instance.id) ? 'play' : 'download'} size={15}/>
-            {app.launchingInstanceId === instance?.id ? 'STARTING…' : app.installingInstanceId === instance?.id ? 'INSTALLING…' : !instance ? 'CHOOSE INSTANCE' : app.installedInstanceIds.includes(instance.id) ? 'LAUNCH GAME' : 'INSTALL & PLAY'}
+            {app.launchingInstanceId === instance?.id ? 'STARTING…' : app.installingInstanceId === instance?.id ? 'INSTALLING…' : !instance ? 'CHOOSE INSTANCE' : app.installedInstanceIds.includes(instance.id) ? 'LAUNCH GAME' : 'INSTALL GAME'}
             {#if instance}<span class="launch-version">{instance.mc_version}</span>{/if}
           </button>
-          <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> MANAGE INSTANCES</button>
+          <button type="button" class="secondary" onclick={() => (app.page = 'instances')}><FluentIcon name="grid" size={15}/> CHOOSE INSTANCE</button>
         </div>
         <div class="instance-picker">
           <label for="active-instance">ACTIVE INSTANCE</label>

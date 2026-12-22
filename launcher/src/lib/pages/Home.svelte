@@ -117,6 +117,46 @@
       <button class="shortcut" type="button" onclick={() => (app.page = 'settings')}><span class="shortcut-icon"><FluentIcon name="settings" size={19}/></span><span><strong>Launcher settings</strong><small>Memory, Java and preferences</small></span><FluentIcon name="chevron" size={15}/></button>
     </div>
   </section>
+
+  <section class="home-bottom">
+    <div class="active-setup">
+      <div class="bottom-heading"><div><p class="section-kicker">CURRENT CONFIGURATION</p><h2>Active setup</h2></div><span class="setup-pill">{instance ? (app.installedInstanceIds.includes(instance.id) ? 'READY' : 'NOT INSTALLED') : 'NO INSTANCE'}</span></div>
+      {#if instance}
+        <div class="setup-name">{instance.name}</div>
+        <div class="setup-details">
+          <div><small>GAME VERSION</small><strong>{instance.mc_version}</strong></div>
+          <div><small>LOADER</small><strong>{instance.loader?.type === 'fabric' ? 'Fabric' : 'Vanilla'}</strong></div>
+          <div><small>INSTALLATION</small><strong>{app.installedInstanceIds.includes(instance.id) ? 'Installed' : 'Files missing'}</strong></div>
+        </div>
+        <button class="setup-open" type="button" onclick={() => { selectInstance(instance.id); app.page = 'instance'; }}>OPEN INSTANCE <FluentIcon name="chevron" size={14}/></button>
+      {:else}
+        <p class="bottom-muted">Create your first instance to configure a Minecraft installation.</p>
+        <button class="setup-open" type="button" onclick={() => (app.page = 'instances')}>CREATE INSTANCE <FluentIcon name="plus" size={14}/></button>
+      {/if}
+    </div>
+    <div class="setup-checklist">
+      <div class="bottom-heading"><div><p class="section-kicker">GETTING STARTED</p><h2>Setup checklist</h2></div></div>
+      <button class="check-row" type="button" onclick={() => (app.page = 'account')}>
+        <span class:done={!!app.account} class="check-mark">{#if app.account}<FluentIcon name="check" size={13}/>{:else}<FluentIcon name="user" size={13}/>{/if}</span>
+        <span><strong>{app.account ? 'Player account added' : 'Add a player account'}</strong><small>{app.account ? app.account.name : 'Set your in-game username'}</small></span><FluentIcon name="chevron" size={14}/>
+      </button>
+      <button class="check-row" type="button" onclick={() => (app.page = 'instances')}>
+        <span class:done={app.instances.length > 0} class="check-mark">{#if app.instances.length > 0}<FluentIcon name="check" size={13}/>{:else}<FluentIcon name="plus" size={13}/>{/if}</span>
+        <span><strong>{app.instances.length > 0 ? 'Instance created' : 'Create an instance'}</strong><small>{app.instances.length > 0 ? app.instances.length + ' in your library' : 'Choose Vanilla or Fabric'}</small></span><FluentIcon name="chevron" size={14}/>
+      </button>
+      <button class="check-row" type="button" onclick={() => { if (instance) { selectInstance(instance.id); app.page = 'instance'; } else { app.page = 'instances'; } }}>
+        <span class:done={!!instance && app.installedInstanceIds.includes(instance.id)} class="check-mark">{#if instance && app.installedInstanceIds.includes(instance.id)}<FluentIcon name="check" size={13}/>{:else}<FluentIcon name="download" size={13}/>{/if}</span>
+        <span><strong>{instance && app.installedInstanceIds.includes(instance.id) ? 'Minecraft files installed' : 'Install Minecraft files'}</strong><small>{instance ? 'Launch Game installs missing files' : 'Create an instance first'}</small></span><FluentIcon name="chevron" size={14}/>
+      </button>
+    </div>
+  </section>
+  <section class="resources">
+    <div><p class="section-kicker">CINDER PROJECT</p><h2>Need a hand?</h2><p>Find the source code, report a problem or follow development.</p></div>
+    <div class="resource-actions">
+      <button type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client')}><FluentIcon name="code" size={15}/> SOURCE CODE</button>
+      <button type="button" onclick={() => open('https://github.com/yazoniplay/Cinder-Client/issues/new')}><FluentIcon name="message-circle" size={15}/> REPORT A PROBLEM</button>
+    </div>
+  </section>
 </section>
 
 <style>
@@ -182,6 +222,32 @@
   .shortcut strong{font-size:10px}
   .shortcut small{overflow:hidden;color:var(--text-dim);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
   .shortcut>:global(svg:last-child){color:var(--text-dim)}
+\n
+  .home-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .active-setup,.setup-checklist{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:#191a1d}
+  .bottom-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bottom-heading h2,.resources h2{margin:0;font-size:16px;font-weight:650;letter-spacing:-.025em}
+  .setup-pill{padding:5px 7px;border:1px solid rgb(255 106 31 / .2);border-radius:5px;color:#e5a17e;font-size:7px;font-weight:900;letter-spacing:.08em}
+  .setup-name{margin-top:16px;font-size:15px;font-weight:750}
+  .setup-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px}
+  .setup-details>div{display:flex;min-width:0;flex-direction:column;gap:5px;padding:9px;border-radius:8px;background:#222326}
+  .setup-details small{color:var(--text-dim);font-size:7px;font-weight:850;letter-spacing:.08em}
+  .setup-details strong{overflow:hidden;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+  .setup-open{display:flex;align-items:center;gap:6px;margin-top:13px;padding:7px 9px;border:1px solid rgb(255 106 31 / .24);border-radius:6px;background:rgb(255 106 31 / .09);color:#e9a17c;font-size:8px;font-weight:900;cursor:pointer}
+  .bottom-muted{margin:17px 0 0;color:var(--text-dim);font-size:10px;line-height:1.6}
+  .check-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;border:0;border-bottom:1px solid rgb(255 255 255 / .055);background:transparent;color:var(--text);text-align:left;cursor:pointer}
+  .check-row:last-child{border-bottom:0}
+  .check-mark{width:27px;height:27px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--text-dim)}
+  .check-mark.done{border-color:rgb(255 106 31 / .3);background:rgb(255 106 31 / .1);color:var(--ember)}
+  .check-row>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+  .check-row strong{font-size:9px}
+  .check-row small{color:var(--text-dim);font-size:8px}
+  .check-row>:global(svg:last-child){color:var(--text-dim)}
+  .resources{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#191a1d}
+  .resources p:not(.section-kicker){margin:5px 0 0;color:var(--text-dim);font-size:9px}
+  .resource-actions{display:flex;flex-wrap:wrap;gap:7px}
+  .resource-actions button{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#222326;color:var(--text);font-size:8px;font-weight:850;cursor:pointer}
+  .resource-actions button:hover{border-color:rgb(255 106 31 / .35)}
 \n  .recent{display:flex;flex-direction:column;gap:12px}
   .recent-head{display:flex;align-items:center;justify-content:space-between}
   .recent-head h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
@@ -197,7 +263,7 @@
   .recent-card>:global(svg:last-child){color:var(--text-dim)}
   .recent-empty{width:100%;min-height:62px;color:var(--ember)}
   .recent-empty span{display:flex;flex-direction:column;gap:3px;color:var(--text)}
-  @media(max-width:850px) { .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
-  @media(max-width:650px) { .shortcut-grid{grid-template-columns:1fr} .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .recent-grid { grid-template-columns:1fr; } }
+  @media(max-width:850px) { .home-bottom{grid-template-columns:1fr} .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .feature-row { grid-template-columns:minmax(0,1fr) 160px; } .profile { padding-inline:9px; } .feature-copy { padding:20px; } }
+  @media(max-width:650px) { .resources{align-items:flex-start;flex-direction:column} .shortcut-grid{grid-template-columns:1fr} .topline { display:none; } .feature-row { grid-template-columns:1fr; } .profile { display:none; } .feature-copy { width:88%; } .recent-grid { grid-template-columns:1fr; } }
   @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>

@@ -17,7 +17,8 @@
     "@fontsource/bricolage-grotesque": "^5.3.2",
     "@lucide/svelte": "^1.94.0",
     "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2"
+    "@tauri-apps/plugin-opener": "^2",
+    "skinview3d": "^3.4.1"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.10",

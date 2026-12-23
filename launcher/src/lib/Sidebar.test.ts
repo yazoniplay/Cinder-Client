@@ -4,7 +4,7 @@ import Sidebar from './Sidebar.svelte';
 
 const entries = [
   { id: 'play', label: 'Play', icon: 'play' },
-  { id: 'settings', label: 'Settings', icon: 'settings' }
+  { id: 'versions', label: 'Versions', icon: 'box' }
 ];
 
 describe('Sidebar', () => {
@@ -15,30 +15,29 @@ describe('Sidebar', () => {
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
     expect(navigation.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
       'Play',
-      'Settings'
+      'Versions'
     ]);
   });
 
   it('marks the active entry as the current page', () => {
-    render(Sidebar, { entries, active: 'settings', onselect: () => {} });
+    render(Sidebar, { entries, active: 'versions', onselect: () => {} });
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    expect(navigation.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBe('page');
+    expect(navigation.getByRole('button', { name: 'Versions' }).getAttribute('aria-current')).toBe('page');
     expect(navigation.getByRole('button', { name: 'Play' }).getAttribute('aria-current')).toBeNull();
   });
 
-  it('offers sign out only when signed in', () => {
-    render(Sidebar, { entries, active: 'play', onselect: () => {} });
-    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-    cleanup();
-    render(Sidebar, { entries, active: 'play', signedIn: true, onselect: () => {} });
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  it('always offers Settings', async () => {
+    const onselect = vi.fn();
+    render(Sidebar, { entries: [entries[0]], active: 'play', onselect });
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(onselect).toHaveBeenCalledWith('settings');
   });
 
   it('reports the id of the clicked entry', async () => {
     const onselect = vi.fn();
     render(Sidebar, { entries, active: 'play', onselect });
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-    await fireEvent.click(navigation.getByRole('button', { name: 'Settings' }));
-    expect(onselect).toHaveBeenCalledWith('settings');
+    await fireEvent.click(navigation.getByRole('button', { name: 'Versions' }));
+    expect(onselect).toHaveBeenCalledWith('versions');
   });
 });

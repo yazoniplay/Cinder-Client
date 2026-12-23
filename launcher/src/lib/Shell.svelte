@@ -5,7 +5,7 @@
   import X from '@lucide/svelte/icons/x';
   import Sidebar from './Sidebar.svelte';
   import type { NavEntry } from './nav';
-  import { app, desktop, signOut, type Page } from './state.svelte';
+  import { app, desktop, type Page } from './state.svelte';
 
   let { entries, children }: { entries: NavEntry[]; children: Snippet } = $props();
 </script>
@@ -14,9 +14,7 @@
   <Sidebar
     {entries}
     active={app.page}
-    signedIn={app.account !== null}
     onselect={(id) => ((app.page = id as Page), (app.error = ''))}
-    onsignout={signOut}
   />
   <main>
     <header data-tauri-drag-region>

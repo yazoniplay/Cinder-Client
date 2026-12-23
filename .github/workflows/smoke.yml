@@ -1,0 +1,21 @@
+name: smoke
+
+# Starts real Minecraft versions on Windows with the launcher's own code.
+on:
+  push:
+    paths:
+      - 'launcher/core/**'
+      - '.github/workflows/smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  launch:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p cinder-core --test smoke_launch -- --ignored --nocapture

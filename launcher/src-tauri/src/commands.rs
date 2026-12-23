@@ -139,7 +139,13 @@ pub async fn launch_instance(
     let version_path = instance.dir.join("version.json");
     let client_jar = instance.dir.join("versions").join(&instance.mc_version)
         .join(format!("{}.jar", instance.mc_version));
-    if !version_path.is_file() || !client_jar.is_file() {
+    // Also repair installs that are missing a library, such as older Fabric ones.
+    let libraries = store.root().join("shared").join("libraries");
+    let complete = std::fs::read(&version_path).ok()
+        .and_then(|bytes| serde_json::from_slice::<cinder_core::VersionJson>(&bytes).ok())
+        .is_some_and(|version| cinder_core::resolve_libraries(&version, cinder_core::Os::Windows, cinder_core::Arch::X86_64)
+            .iter().all(|library| libraries.join(&library.path).is_file()));
+    if !complete || !client_jar.is_file() {
         cinder_core::install_instance(store.root(), &instance, |_| {})
             .await
             .map_err(|e| format!("Minecraft installation failed: {e}"))?;

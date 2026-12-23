@@ -69,6 +69,11 @@ pub struct VersionLibrary {
     pub name: String,
     #[serde(default)]
     pub url: Option<String>,
+    /// Fabric puts the checksum and size here instead of under `downloads`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha1: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
     #[serde(default)]
     pub downloads: Option<LibraryDownloads>,
     #[serde(default)]
@@ -140,6 +145,15 @@ pub fn resolve_libraries(version: &VersionJson, os: Os, arch: Arch) -> Vec<Libra
                     push_artifact(&mut resolved, &mut seen_paths, &name, artifact, &repository, true);
                 }
             }
+        } else if library.natives.is_none() {
+            // Maven-style entry (Fabric): only a coordinate and a repository.
+            let artifact = Artifact {
+                path: None,
+                url: String::new(),
+                sha1: library.sha1.clone(),
+                size: library.size,
+            };
+            push_artifact(&mut resolved, &mut seen_paths, &library.name, &artifact, &repository, false);
         }
     }
     resolved
@@ -198,6 +212,15 @@ mod unit_tests {
     fn maven_coordinate_becomes_repository_path() {
         assert_eq!(maven_path("org.lwjgl:lwjgl:3.3.3:natives-windows").as_deref(),
             Some("org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-windows.jar"));
+    }
+    #[test]
+    fn fabric_maven_entries_are_resolved() {
+        let version: super::VersionJson = serde_json::from_value(serde_json::json!({
+            "libraries": [{"name":"net.fabricmc:intermediary:1.21.4","url":"https://maven.fabricmc.net/"}]
+        })).unwrap();
+        let libraries = super::resolve_libraries(&version, Os::Windows, Arch::X86_64);
+        assert_eq!(libraries.len(), 1);
+        assert_eq!(libraries[0].url, "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.4/intermediary-1.21.4.jar");
     }
     #[test]
     fn macos_uses_mojang_os_name() { assert_eq!(Os::MacOs.mojang_name(), "osx"); }

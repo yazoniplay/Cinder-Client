@@ -2,6 +2,7 @@
 use std::{fs, io::Cursor, path::Path};
 use reqwest::Client;
 use serde::Deserialize;
+use sha1::{Digest, Sha1};
 use thiserror::Error;
 
 use crate::{
@@ -123,7 +124,15 @@ where
     let mut native_jars = Vec::new();
     for library in &resolved {
         validate_relative_path(&library.path)?;
-        if library.sha1.len() != 40 || library.size == 0 || !library.url.starts_with("https://") {
+        if !library.url.starts_with("https://") {
+            return Err(InstallError::InvalidMetadata("library artifact"));
+        }
+        if library.sha1.is_empty() || library.size == 0 {
+            // Some Fabric entries publish no checksum; Maven serves it beside the jar.
+            download_with_sidecar(&client, &library.url, &libraries_dir.join(&library.path)).await?;
+            continue;
+        }
+        if library.sha1.len() != 40 {
             return Err(InstallError::InvalidMetadata("library artifact"));
         }
         let destination = libraries_dir.join(&library.path);
@@ -162,6 +171,34 @@ where
     }
 
     fs::write(game_dir.join("version.json"), serde_json::to_vec_pretty(&version)?)?;
+    Ok(())
+}
+
+async fn download_with_sidecar(client: &Client, url: &str, destination: &Path) -> Result<(), InstallError> {
+    let sidecar = client.get(format!("{url}.sha1")).send().await?;
+    if !sidecar.status().is_success() {
+        return Err(InstallError::HttpStatus(sidecar.status().as_u16()));
+    }
+    let expected = sidecar.text().await?.trim().to_ascii_lowercase();
+    if expected.len() != 40 {
+        return Err(InstallError::InvalidMetadata("library checksum"));
+    }
+    let matches = |bytes: &[u8]| Sha1::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>() == expected;
+    if fs::read(destination).is_ok_and(|bytes| matches(&bytes)) {
+        return Ok(());
+    }
+    let response = client.get(url).send().await?;
+    if !response.status().is_success() {
+        return Err(InstallError::HttpStatus(response.status().as_u16()));
+    }
+    let bytes = response.bytes().await?;
+    if !matches(&bytes) {
+        return Err(InstallError::InvalidMetadata("library checksum mismatch"));
+    }
+    if let Some(parent) = destination.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(destination, &bytes)?;
     Ok(())
 }
 

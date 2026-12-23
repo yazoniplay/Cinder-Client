@@ -178,11 +178,15 @@ fn rules_allow(rules: Option<&Value>) -> bool {
     let mut allowed = false;
     for rule in rules {
         let Some(object) = rule.as_object() else { continue; };
-        let os_matches = object.get("os")
-            .and_then(Value::as_object)
-            .and_then(|os| os.get("name"))
-            .and_then(Value::as_str)
-            .is_none_or(|name| name == "windows");
+        // Feature rules (demo mode, quick play, custom resolution) apply only to
+        // features the launcher turns on, and it turns on none.
+        if object.contains_key("features") {
+            continue;
+        }
+        let os = object.get("os").and_then(Value::as_object);
+        let field = |key: &str| os.and_then(|os| os.get(key)).and_then(Value::as_str);
+        let os_matches = field("name").is_none_or(|name| name == "windows")
+            && field("arch").is_none_or(|arch| arch == "x86_64");
         if os_matches {
             match object.get("action").and_then(Value::as_str) {
                 Some("allow") => allowed = true,
@@ -299,6 +303,18 @@ mod tests {
         let args = args();
         let token_index = args.iter().position(|arg| arg == "--accessToken").expect("token arg");
         assert_eq!(args[token_index + 1], "0");
+    }
+
+    #[test]
+    fn feature_gated_arguments_are_left_out() {
+        let mut version = fixture();
+        version.arguments.as_mut().unwrap().game.extend([
+            serde_json::json!({"rules":[{"action":"allow","features":{"is_demo_user":true}}],"value":"--demo"}),
+            serde_json::json!({"rules":[{"action":"allow","features":{"is_quick_play_multiplayer":true}}],"value":["--quickPlayMultiplayer","${quickPlayMultiplayer}"]}),
+        ]);
+        let args: Vec<String> = build_command(&version, &context()).get_args()
+            .map(|arg| arg.to_string_lossy().into_owned()).collect();
+        assert!(!args.iter().any(|arg| arg == "--demo" || arg.starts_with("--quickPlay")));
     }
 
     #[test]

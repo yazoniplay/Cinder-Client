@@ -58,7 +58,7 @@
 </aside>
 
 <style>
-  .rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0 20px;background:#111214;border-right:1px solid rgb(255 255 255 / .035)}
+  .rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0 20px;background:#111214;border-right:1px solid var(--line)}
   .logo{height:42px;display:grid;place-items:center}
   .middle{display:flex;flex-direction:column;align-items:center;gap:18px}
   nav{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;padding:7px 0;border-radius:32px;background:#1b1d20}

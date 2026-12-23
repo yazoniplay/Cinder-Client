@@ -1,12 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import Play from '@lucide/svelte/icons/play';
-import Settings from '@lucide/svelte/icons/settings';
 import Sidebar from './Sidebar.svelte';
 
 const entries = [
-  { id: 'play', label: 'Play', icon: Play },
-  { id: 'settings', label: 'Settings', icon: Settings }
+  { id: 'play', label: 'Play', icon: 'play' },
+  { id: 'settings', label: 'Settings', icon: 'settings' }
 ];
 
 describe('Sidebar', () => {

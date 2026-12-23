@@ -39,19 +39,17 @@
 </div>
 
 <style>
-  .shell { position: relative; isolation: isolate; display: flex; height: 100vh; overflow: hidden; background: var(--bg) url('/background.jpg') center / cover no-repeat; }
-  .rail, main { position: relative; z-index: 1; }
-  main { position: relative; flex: 1; min-width: 0; margin: 12px 12px 12px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); border-radius: 18px; background:rgba(18,19,21,.97); }
-  header { animation: cinder-rise 650ms 80ms var(--motion-spring) both; height: 104px; flex: none; display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 40px 16px; }
-  .window { position: absolute; top: 8px; right: 10px; display: flex; gap: 2px; }
-  .window button { transition: transform 180ms var(--motion-spring), background 180ms ease, color 180ms ease; width: 32px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #8d8784; cursor: pointer; }
-  .window button:hover { background: var(--pill); color: var(--text); transform: translateY(-1px) scale(1.08); }
-  .window button:active { transform: scale(.9); }
-  .account { transition: transform 250ms var(--motion-spring); display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .shell { display: flex; height: 100vh; overflow: hidden; background: var(--bg); }
+  main { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+  header { display: flex; flex: none; height: 72px; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 12px 0 24px; }
+  .account { order: 1; display: flex; align-items: center; gap: 10px; margin-right: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .window { order: 2; align-self: flex-start; display: flex; margin-top: 8px; }
+  .window button { display: grid; width: 34px; height: 28px; place-items: center; border: 0; border-radius: 6px !important; background: transparent; color: var(--text-dim); cursor: pointer; }
+  .window button:hover { background: var(--raised); color: var(--text); }
   .who { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
-  .who strong { font-size: 13px; font-weight: 700; }
-  .who small { font-size: 12px; color: var(--text-dim); }
-  .avatar { transition: filter 140ms ease; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--ember); color: #21130d; font-weight: 700; }
-  .account:hover .avatar { filter: brightness(1.08); }
-  .content { flex: 1; min-height: 0; overflow: auto; padding: 0 36px 24px; display: flex; flex-direction: column; }
+  .who strong { font-size: 13px; }
+  .who small { color: var(--text-dim); font-size: 12px; }
+  .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--raised); font-weight: 800; }
+  .account:hover .avatar { background: #303238; }
+  .content { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: auto; padding: 0 26px 24px 24px; }
 </style>

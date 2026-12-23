@@ -1,4 +1,6 @@
 //! Fabric Meta profile retrieval and Mojang version-profile merging.
+use std::collections::HashSet;
+
 use reqwest::Client;
 use serde::Deserialize;
 use thiserror::Error;
@@ -112,8 +114,18 @@ pub fn merge(mut base: VersionJson, fabric: VersionJson) -> VersionJson {
             None => base.arguments = Some(fabric_arguments),
         }
     }
+    // Both sides can ship the same library (ASM, for one). Fabric refuses to
+    // start with two copies, and it needs its own version.
+    let replaced: HashSet<String> = fabric.libraries.iter().map(|library| artifact_key(&library.name)).collect();
+    base.libraries.retain(|library| !replaced.contains(&artifact_key(&library.name)));
     base.libraries.extend(fabric.libraries);
     base
+}
+
+/// A Maven coordinate without its version: group, artifact and any classifier.
+fn artifact_key(coordinate: &str) -> String {
+    coordinate.split(':').enumerate().filter(|(index, _)| *index != 2)
+        .map(|(_, part)| part).collect::<Vec<_>>().join(":")
 }
 
 #[cfg(test)]
@@ -159,6 +171,17 @@ mod tests {
         assert_eq!(merged.libraries[1].name, "com.mojang:logging:1.5.10");
         assert_eq!(merged.libraries[2].name, "net.fabricmc:fabric-loader:0.16.10");
         assert_eq!(merged.libraries[3].name, "net.fabricmc:intermediary:1.21.4");
+    }
+
+    #[test]
+    fn fabric_version_of_a_shared_library_wins() {
+        let library = |name: &str| serde_json::from_value::<VersionJson>(serde_json::json!({"libraries":[{"name":name}]})).unwrap();
+        let mut base = library("org.ow2.asm:asm:9.6");
+        base.libraries.extend(library("org.lwjgl:lwjgl:3.3.3:natives-windows").libraries);
+        let mut fabric = library("org.ow2.asm:asm:9.10.1");
+        fabric.libraries.extend(library("org.lwjgl:lwjgl:3.3.3").libraries);
+        let names: Vec<String> = merge(base, fabric).libraries.into_iter().map(|library| library.name).collect();
+        assert_eq!(names, ["org.lwjgl:lwjgl:3.3.3:natives-windows", "org.ow2.asm:asm:9.10.1", "org.lwjgl:lwjgl:3.3.3"]);
     }
 
     #[test]

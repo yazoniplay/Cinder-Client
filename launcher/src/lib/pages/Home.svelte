@@ -14,7 +14,7 @@
   let skin = $state('');
   $effect(() => {
     try {
-      skin = localStorage.getItem('cinder.profile.skinData') ?? '';
+      skin = localStorage.getItem('cinder.profile.skinData') || localStorage.getItem('cinder.profile.skinPreview') || '';
     } catch {
       skin = '';
     }

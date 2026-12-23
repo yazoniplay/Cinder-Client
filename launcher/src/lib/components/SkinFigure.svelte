@@ -2,13 +2,21 @@
   // Flat front view of a Minecraft skin. A 2D canvas costs nothing on old GPUs.
   let { skin, height = 190 }: { skin: string; height?: number } = $props();
   let canvas: HTMLCanvasElement;
+  let failed = $state(false);
 
   $effect(() => {
     const context = canvas.getContext('2d');
     if (!context) return;
     context.clearRect(0, 0, 16, 32);
     const image = new Image();
+    failed = false;
+    image.onerror = () => (failed = true);
     image.onload = () => {
+      // Anything that isn't a skin texture would be cut into nonsense.
+      if (image.width !== 64 || (image.height !== 64 && image.height !== 32)) {
+        failed = true;
+        return;
+      }
       context.imageSmoothingEnabled = false;
       const legacy = image.height === 32;
       const part = (sx: number, sy: number, w: number, h: number, x: number, y: number) =>
@@ -26,8 +34,9 @@
   });
 </script>
 
-<canvas bind:this={canvas} width="16" height="32" style:height="{height}px" aria-label="Your Minecraft skin"></canvas>
+<canvas bind:this={canvas} hidden={failed} width="16" height="32" style:height="{height}px" aria-label="Your Minecraft skin"></canvas>
+{#if failed}<p class="muted">That isn't a 64×64 skin file.</p>{/if}
 
 <style>
-  canvas { display: block; aspect-ratio: 1 / 2; image-rendering: pixelated; }
+  canvas:not([hidden]) { display: block; aspect-ratio: 1 / 2; image-rendering: pixelated; }
 </style>

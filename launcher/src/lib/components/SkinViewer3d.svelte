@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SkinViewer } from 'skinview3d';
+  import SkinFigure from './SkinFigure.svelte';
 
   // Draws only when the skin changes or the user drags, so it costs nothing while idle.
   let { skin }: { skin: string } = $props();
@@ -37,10 +38,11 @@
   });
 </script>
 
-<canvas bind:this={canvas} aria-label="3D preview of your skin. Drag to turn it."></canvas>
-{#if failed}<p class="error" role="alert">The 3D preview couldn't load this skin.</p>{/if}
+<canvas bind:this={canvas} hidden={failed} aria-label="3D preview of your skin. Drag to turn it."></canvas>
+<!-- Some sites don't let 3D graphics read their images. A flat view still works there. -->
+{#if failed}<SkinFigure {skin} height={240} />{/if}
 
 <style>
-  canvas { display: block; cursor: grab; }
+  canvas:not([hidden]) { display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
 </style>

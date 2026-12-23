@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, signIn, signOut } from '../state.svelte';
+  import { app, desktop, signIn, signOut } from '../state.svelte';
   import SkinViewer3d from '../components/SkinViewer3d.svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import { invoke } from '@tauri-apps/api/core';
@@ -44,7 +44,8 @@
       if (!((image.width === 64 && image.height === 64) || (image.width === 64 && image.height === 32))) {
         throw new Error('Minecraft skins must be 64×64 or legacy 64×32 PNG files.');
       }
-      await invoke('save_player_skin', { pngBase64: dataUrl.slice(dataUrl.indexOf(',') + 1) });
+      // The browser preview has no backend, so it only keeps the local copy.
+      if (desktop) await invoke('save_player_skin', { pngBase64: dataUrl.slice(dataUrl.indexOf(',') + 1) });
       localStorage.setItem('cinder.profile.skinData', dataUrl);
       localStorage.removeItem('cinder.profile.skinPreview');
       skinData = dataUrl;
@@ -71,8 +72,12 @@
       return;
     }
     try {
-      if (candidate) localStorage.setItem('cinder.profile.skinPreview', candidate);
-      else localStorage.removeItem('cinder.profile.skinPreview');
+      if (candidate) {
+        // The web address replaces any uploaded file.
+        localStorage.setItem('cinder.profile.skinPreview', candidate);
+        localStorage.removeItem('cinder.profile.skinData');
+        skinData = '';
+      } else localStorage.removeItem('cinder.profile.skinPreview');
       savedSkinUrl = candidate;
       app.error = '';
     } catch {
@@ -115,16 +120,16 @@
     </div>
 
     <section class="panel skin">
-      {#if skinData}
-        <SkinViewer3d skin={skinData} />
-      {:else if savedSkinUrl}
-        <img src={savedSkinUrl} alt="Your skin preview" />
+      {#if skinData || savedSkinUrl}
+        {#key skinData || savedSkinUrl}
+          <SkinViewer3d skin={skinData || savedSkinUrl} />
+        {/key}
       {:else}
         <p class="muted empty">No skin yet.</p>
       {/if}
 
       <label class="btn">
-        {skinBusy ? 'Saving…' : skinData ? 'Change skin' : 'Choose skin file'}
+        {skinBusy ? 'Saving…' : skinData || savedSkinUrl ? 'Change skin' : 'Choose skin file'}
         <input class="file" type="file" accept="image/png,.png" onchange={uploadSkin} disabled={skinBusy} />
       </label>
       <p class="muted note">A 64×64 or 64×32 PNG. Offline accounts see it in the launcher only, not in game.</p>
@@ -151,7 +156,6 @@
   .line { display: flex; gap: 8px; }
   .grow { flex: 1; min-width: 0; }
   .skin { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; text-align: center; }
-  .skin img { height: 240px; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
   .empty { display: grid; height: 200px; place-items: center; }
   .note { font-size: 12px; }
   .file { position: absolute; width: 1px; height: 1px; opacity: 0; }

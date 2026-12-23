@@ -17,7 +17,7 @@ export interface Account {
   uuid: string;
 }
 
-export type Page = 'account' | 'home' | 'instances' | 'instance' | 'settings';
+export type Page = 'account' | 'home' | 'instances' | 'instance' | 'versions' | 'settings';
 
 const ACCOUNT_KEY = 'cinder.offlineAccount';
 const MOTION_KEY = 'cinder.motion.v2';
@@ -43,6 +43,8 @@ function write(key: string, value: string | null) {
 
 export const app = $state({
   page: 'home' as Page,
+  ready: false,
+  releases: [] as string[],
   account: null as Account | null,
   instances: [] as Instance[],
   motion: false,
@@ -85,6 +87,29 @@ export async function start() {
       app.settings = await invoke<LauncherSettings>('get_launcher_settings');
       if (name) app.account = await invoke<Account>('offline_account', { name });
     });
+  } else if (name) {
+    app.account = { name, uuid: '' };
+  }
+  app.ready = true;
+}
+
+const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
+
+export async function loadReleases() {
+  if (app.releases.length) return;
+  app.error = '';
+  try {
+    if (desktop) {
+      app.releases = await invoke<string[]>('list_versions');
+    } else {
+      // The browser preview has no backend, so it reads Mojang's list directly.
+      const manifest = await (await fetch(MANIFEST)).json();
+      app.releases = manifest.versions
+        .filter((version: { type: string }) => version.type === 'release')
+        .map((version: { id: string }) => version.id);
+    }
+  } catch {
+    app.error = "Couldn't load the version list from Mojang. Check your connection and try again.";
   }
 }
 
@@ -106,8 +131,15 @@ export function setShowBackground(on: boolean) {
   document.documentElement.dataset.background = String(on);
 }
 
-export function signIn(name: string) {
-  return run(async () => {
+export async function signIn(name: string) {
+  if (!desktop) {
+    // Preview only: there is no backend to work out the player ID.
+    app.error = '';
+    app.account = { name, uuid: '' };
+    write(ACCOUNT_KEY, name);
+    return;
+  }
+  await run(async () => {
     app.account = await invoke<Account>('offline_account', { name });
     write(ACCOUNT_KEY, app.account.name);
   });
@@ -118,9 +150,9 @@ export function signOut() {
   write(ACCOUNT_KEY, null);
 }
 
-export function createInstance(name: string) {
+export function createInstance(name: string, version: string) {
   return run(async () => {
-    const created = await invoke<Instance>('create_instance', { name });
+    const created = await invoke<Instance>('create_instance', { name, version });
     app.instances = [...app.instances, created];
   });
 }
@@ -198,9 +230,9 @@ export function saveLauncherSettings(settings: LauncherSettings) {
   });
 }
 
-export function createFabricInstance(name: string) {
+export function createFabricInstance(name: string, version: string) {
   return run(async () => {
-    const created = await invoke<Instance>('create_fabric_instance', { name });
+    const created = await invoke<Instance>('create_fabric_instance', { name, version });
     app.instances = [...app.instances, created];
   });
 }
@@ -235,4 +267,18 @@ export function launchMinecraftInstance(instanceId: string) {
       app.launchingInstanceId = '';
     }
   });
+}
+
+/** Starts a version, creating its instance the first time it's picked. */
+export async function playVersion(version: string, fabric: boolean) {
+  const type = fabric ? 'fabric' : 'vanilla';
+  const find = () => app.instances.find((item) => item.mc_version === version && (item.loader?.type ?? 'vanilla') === type);
+  if (!find()) {
+    const name = `${version} ${fabric ? 'Fabric' : 'Vanilla'}`;
+    await (fabric ? createFabricInstance(name, version) : createInstance(name, version));
+  }
+  const instance = find();
+  if (!instance) return;
+  selectInstance(instance.id);
+  await launchMinecraftInstance(instance.id);
 }

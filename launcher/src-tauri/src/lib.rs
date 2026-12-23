@@ -22,6 +22,7 @@ pub fn run() {
             commands::install_instance,
             commands::launch_instance,
             commands::save_player_skin,
+            commands::list_versions,
             commands::offline_account
         ])
         .run(tauri::generate_context!())

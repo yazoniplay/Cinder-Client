@@ -2,7 +2,16 @@
 use cinder_core::{Account, Instance, InstanceStore, Loader, ModEntry, LaunchAccount, LaunchContext};
 use tauri::{AppHandle, Manager};
 
-const MINECRAFT_VERSION: &str = "1.21.4";
+/// Releases from Mojang's manifest, newest first.
+#[tauri::command]
+pub async fn list_versions() -> Result<Vec<String>, String> {
+    let manifest = cinder_core::fetch_manifest(cinder_core::manifest::MOJANG_MANIFEST_URL)
+        .await.map_err(|e| e.to_string())?;
+    Ok(manifest.versions.into_iter()
+        .filter(|version| version.version_type == "release")
+        .map(|version| version.id)
+        .collect())
+}
 
 fn store(app: &AppHandle) -> Result<InstanceStore, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -15,19 +24,19 @@ pub fn list_instances(app: AppHandle) -> Result<Vec<Instance>, String> {
 }
 
 #[tauri::command]
-pub fn create_instance(app: AppHandle, name: String) -> Result<Instance, String> {
+pub fn create_instance(app: AppHandle, name: String, version: String) -> Result<Instance, String> {
     store(&app)?
-        .create(&name, MINECRAFT_VERSION)
+        .create(&name, &version)
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-pub async fn create_fabric_instance(app: AppHandle, name: String) -> Result<Instance, String> {
-    let loader_version = cinder_core::latest_stable_loader_version(MINECRAFT_VERSION)
-        .await.map_err(|e| e.to_string())?;
+pub async fn create_fabric_instance(app: AppHandle, name: String, version: String) -> Result<Instance, String> {
+    let loader_version = cinder_core::latest_stable_loader_version(&version)
+        .await.map_err(|e| format!("Fabric isn't available for {version}: {e}"))?;
     store(&app)?.create_with_loader(
         &name,
-        MINECRAFT_VERSION,
+        &version,
         Loader::Fabric { version: loader_version },
     ).map_err(|e| e.to_string())
 }

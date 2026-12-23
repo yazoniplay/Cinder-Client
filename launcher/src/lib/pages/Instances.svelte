@@ -1,9 +1,13 @@
 <script lang="ts">
   import FluentIcon from '../FluentIcon.svelte';
-  import { app, createInstance, createFabricInstance, selectInstance } from '../state.svelte';
+  import { app, createInstance, createFabricInstance, loadReleases, selectInstance } from '../state.svelte';
 
   let name = $state('');
   let loader = $state('fabric');
+  let version = $state('1.21.4');
+  $effect(() => {
+    loadReleases();
+  });
   let query = $state('');
   let filter = $state('all');
   let creating = $state(false);
@@ -24,8 +28,8 @@
     if (!name.trim() || creating) return;
     creating = true;
     try {
-      if (loader === 'fabric') await createFabricInstance(name.trim());
-      else await createInstance(name.trim());
+      if (loader === 'fabric') await createFabricInstance(name.trim(), version);
+      else await createInstance(name.trim(), version);
       if (!app.error) name = '';
     } finally {
       creating = false;
@@ -45,6 +49,11 @@
 
   <form class="panel create" onsubmit={submit}>
     <input class="field grow" bind:value={name} maxlength="48" placeholder="New instance name" aria-label="Instance name" />
+    <select class="field" bind:value={version} aria-label="Minecraft version">
+      {#each app.releases.length ? app.releases : ['1.21.4'] as release (release)}
+        <option value={release}>{release}</option>
+      {/each}
+    </select>
     <select class="field" bind:value={loader} aria-label="Mod loader">
       <option value="fabric">Fabric</option>
       <option value="vanilla">Vanilla</option>

@@ -4,10 +4,11 @@
   import Instances from '$lib/pages/Instances.svelte';
   import InstanceDetail from '$lib/pages/InstanceDetail.svelte';
   import Settings from '$lib/pages/Settings.svelte';
+  import Versions from '$lib/pages/Versions.svelte';
   import { app } from '$lib/state.svelte';
   import { fade, fly } from 'svelte/transition';
 
-  const pages = { account: Account, home: Home, instances: Instances, instance: InstanceDetail, settings: Settings };
+  const pages = { account: Account, home: Home, instances: Instances, instance: InstanceDetail, versions: Versions, settings: Settings };
   const Current = $derived(pages[app.page]);
 </script>
 
